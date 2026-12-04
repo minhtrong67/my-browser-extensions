@@ -133,7 +133,7 @@ const store = {
 
   async loadHistory() {
     const result = await storageGet([HISTORY_KEY]);
-    // Entries from older versions (editor flow) have no download id, so they can't be revealed — drop them.
+    // Legacy entries have no download id and cannot be revealed, so drop them.
     return Array.isArray(result[HISTORY_KEY]) ? result[HISTORY_KEY].filter((h) => h && h.filename && Number.isInteger(h.downloadId)) : [];
   },
 

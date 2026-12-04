@@ -4,7 +4,7 @@
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Capture the visible area, a full page or a selection and save it as a PNG. Fluent design, 100% on-device.",
+    "message": "Capture the visible area, a full page or a selection and save it as a PNG. Material 3 Expressive design, 100% on-device.",
     "description": "Extension description"
   },
   "cmdVisible": {

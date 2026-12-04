@@ -4,12 +4,13 @@
 
 # SmartShot — Chụp Màn Hình
 
-**Chụp vùng hiển thị, toàn trang hoặc vùng chọn và lưu thành ảnh PNG — với giao diện Microsoft Fluent gọn gàng.**
+**Chụp vùng hiển thị, toàn trang hoặc vùng chọn và lưu thành ảnh PNG.**
 Miễn phí, mã nguồn mở, xử lý 100% trên máy.
 
-![Version](https://img.shields.io/badge/version-1.4.0-0F6CBD)
-![Manifest](https://img.shields.io/badge/Manifest-V3-0F6CBD)
-![License](https://img.shields.io/badge/license-MIT-0F6CBD)
+![Version](https://img.shields.io/badge/version-1.5.0-0060AB)
+![Manifest](https://img.shields.io/badge/Manifest-V3-0060AB)
+![Design](https://img.shields.io/badge/design-Material%203%20Expressive-0060AB)
+![License](https://img.shields.io/badge/license-MIT-0060AB)
 
 [English](README.md) · [Tiếng Việt](README.vi.md)
 
@@ -28,8 +29,8 @@ Miễn phí, mã nguồn mở, xử lý 100% trên máy.
 - **Chụp**: vùng hiển thị, toàn trang (tự cuộn và ghép liền mạch), vùng chọn có hiển thị kích thước. Ảnh PNG được lưu thẳng vào thư mục Downloads mặc định.
 - **Phím tắt**: `Alt+Shift+V` vùng hiển thị, `Alt+Shift+F` toàn trang, `Alt+Shift+S` vùng chọn (đổi tại `chrome://extensions/shortcuts`; popup luôn hiển thị phím hiện tại).
 - **Ảnh chụp gần đây**: 10 ảnh mới nhất kèm ảnh thu nhỏ; bấm vào để **hiện tệp trong thư mục**. Nút **Xoá** có thông báo **Hoàn tác**.
-- **Cài đặt** (ngay trong popup): chủ đề Sáng/Tối/Hệ thống, ngôn ngữ Tự động/English/Tiếng Việt, lối tắt tới trang phím tắt, mục Giới thiệu gồm phiên bản, tác giả **minhtrong67** và AI hỗ trợ **Claude** (Anthropic).
-- **Thiết kế**: Microsoft Fluent 2, dùng font hệ thống, icon Lucide.
+- **Cài đặt** (ngay trong popup): chủ đề Sáng/Tối/Hệ thống, ngôn ngữ English/Tiếng Việt/Hệ thống, lối tắt tới trang phím tắt, mục Giới thiệu gồm phiên bản, tác giả **minhtrong67** và AI hỗ trợ **Claude Sonnet 5.5**.
+- **Thiết kế**: Material 3 Expressive (màu tonal, hình dạng biến đổi, chuyển động lò xo), dùng font hệ thống, icon Material Symbols.
 - **Riêng tư**: không theo dõi, không gọi mạng, quyền tối thiểu.
 
 ## Cài đặt
@@ -37,7 +38,7 @@ Miễn phí, mã nguồn mở, xử lý 100% trên máy.
 1. Tải `download/SmartShot-Setup.zip` và giải nén vào một thư mục cố định.
 2. Mở `chrome://extensions`, bật **Chế độ nhà phát triển**.
 3. Chọn **Tải tiện ích đã giải nén** và trỏ tới thư mục vừa giải nén.
-4. Ghim biểu tượng SmartShot màu xanh lên thanh công cụ.
+4. Ghim SmartShot lên thanh công cụ.
 
 > Yêu cầu Chrome / Edge / Brave **109+**.
 
@@ -45,7 +46,7 @@ Miễn phí, mã nguồn mở, xử lý 100% trên máy.
 
 ```bash
 npm install
-npm run build:assets   # icon Lucide, icon extension
+npm run build:assets   # icon Material Symbols, icon extension
 npm run pack           # đóng gói zip
 ```
 
@@ -56,4 +57,4 @@ npm run pack           # đóng gói zip
 
 ## Tác giả
 
-**minhtrong67**, với sự hỗ trợ của AI **Claude** (Anthropic). Giấy phép [MIT](LICENSE).
+**minhtrong67**, với sự hỗ trợ của AI **Claude Sonnet 5.5**. Giấy phép [MIT](LICENSE).

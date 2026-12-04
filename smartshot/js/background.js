@@ -6,10 +6,10 @@ importScripts("storage.js", "i18n.js");
 const OFFSCREEN_URL = "offscreen.html";
 const CAPTURE_MIN_DELAY = 600; // chrome.tabs.captureVisibleTab allows ~2 calls/second
 const CAPTURE_TTL = 6 * 60 * 60 * 1000;
-// Fluent brand / success / danger colors
-const BADGE_BRAND = "#0F6CBD";
-const BADGE_OK = "#107C10";
-const BADGE_ERROR = "#C50F1F";
+// Badge colors (Material 3 roles)
+const BADGE_BRAND = "#0060AB";
+const BADGE_OK = "#1E8E3E";
+const BADGE_ERROR = "#BA1A1A";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let busy = false;

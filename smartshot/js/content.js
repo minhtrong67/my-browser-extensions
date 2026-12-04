@@ -105,31 +105,31 @@
     host.id = "__smartshot_host";
     host.style.cssText = "all:initial;position:fixed;inset:0;z-index:2147483647;";
     const root = host.attachShadow({ mode: "closed" });
-    // Fluent look: brand-blue selection with a white hairline for contrast on any page,
-    // an Fluent "toast"-style hint and a compact size badge.
+    // M3E look: primary selection with a white hairline (readable on any page),
+    // an inverse-surface snackbar-style hint and a compact size badge.
     root.innerHTML = `
       <style>
-        :host { --brand: #0F6CBD; --brand-light: #479EF5; }
+        :host { --primary: #0060AB; --edge: #A3C9FF; }
         .overlay { position: fixed; inset: 0; cursor: crosshair; background: rgba(0,0,0,.4); user-select: none; touch-action: none; }
         .overlay.has-box { background: transparent; }
         .box { position: fixed; display: none; pointer-events: none; box-sizing: border-box;
-               border: 2px solid var(--brand-light); border-radius: 2px;
+               border: 2px solid var(--edge); border-radius: 8px;
                box-shadow: 0 0 0 1px rgba(255,255,255,.85), 0 0 0 100vmax rgba(0,0,0,.4); background: transparent; }
-        .size { position: absolute; left: -2px; top: -34px; padding: 4px 10px; border-radius: 4px;
-                font: 600 12px/16px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-                color: #fff; background: var(--brand); white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.28); }
-        .size.inside { top: 6px; left: 6px; }
-        .hint { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); padding: 10px 16px; border-radius: 8px;
-                font: 400 14px/20px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #fff; background: #292929;
-                border: 1px solid rgba(255,255,255,.14); pointer-events: none;
-                box-shadow: 0 8px 16px rgba(0,0,0,.28), 0 0 2px rgba(0,0,0,.24); animation: in .2s cubic-bezier(.1,.9,.2,1); }
-        @keyframes in { from { opacity: 0; transform: translate(-50%, -8px); } }
+        .size { position: absolute; left: -2px; top: -36px; padding: 4px 12px; border-radius: 999px;
+                font: 500 12px/16px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .02em;
+                color: #fff; background: var(--primary); white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15); }
+        .size.inside { top: 8px; left: 8px; }
+        .hint { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); padding: 12px 20px; border-radius: 16px;
+                font: 400 14px/20px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: #ECF1FD; background: #2B313A;
+                pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
+                animation: in .45s cubic-bezier(.34,1.56,.64,1); }
+        @keyframes in { from { opacity: 0; transform: translate(-50%, -16px) scale(.94); } }
         @media (prefers-reduced-motion: reduce) { .hint { animation: none; } }
       </style>
       <div class="overlay"></div>
       <div class="box"><span class="size"></span></div>
       <div class="hint"></div>`;
-    root.querySelector(".hint").textContent = hintText || "Drag to select an area — press Esc to cancel";
+    root.querySelector(".hint").textContent = hintText || "Drag to select · Esc to cancel";
     document.documentElement.appendChild(host);
 
     const overlay = root.querySelector(".overlay");

@@ -9,7 +9,7 @@
 </head>
 <body>
 <div class="app">
-  <nav class="nav" aria-label="Main">
+  <nav class="rail" aria-label="Main">
     <div class="brand"><img src="icons/logo.svg" alt=""><b data-i18n="appName"></b></div>
     <button class="nav-item" data-nav="shortcuts"><i data-icon="keyboard"></i><span data-i18n="navShortcuts"></span></button>
     <button class="nav-item" data-nav="settings"><i data-icon="settings"></i><span data-i18n="navSettings"></span></button>
@@ -20,26 +20,29 @@
     <section class="view" id="viewShortcuts">
       <header class="page-head"><h1 data-i18n="title"></h1><p data-i18n="subtitle"></p></header>
 
-      <div class="msg" role="note">
-        <i data-icon="info"></i>
+      <div class="banner" role="note">
+        <span class="banner-ic"><i data-icon="info"></i></span>
         <div><b data-i18n="howTitle"></b><p data-i18n="howBody"></p></div>
-        <button class="btn" id="openShortcuts"><i data-icon="external-link" data-size="16"></i><span data-i18n="manage"></span></button>
+        <button class="btn tonal" id="openShortcuts"><i data-icon="external-link"></i><span data-i18n="manage"></span></button>
       </div>
 
       <div class="toolbar">
-        <div class="tabs" role="tablist" id="tabs">
-          <button class="tab" role="tab" data-tab="presets"><i data-icon="layout-grid" data-size="16"></i><span data-i18n="tabPresets"></span></button>
-          <button class="tab" role="tab" data-tab="custom"><i data-icon="star" data-size="16"></i><span data-i18n="tabCustom"></span></button>
+        <div class="seg" role="tablist" id="tabs">
+          <button class="seg-btn" role="tab" data-tab="pinned"><i data-icon="pin" data-size="18"></i><span data-i18n="tabPinned"></span><span class="count" id="pinCount"></span></button>
+          <button class="seg-btn" role="tab" data-tab="presets"><i data-icon="layout-grid" data-size="18"></i><span data-i18n="tabPresets"></span></button>
+          <button class="seg-btn" role="tab" data-tab="custom"><i data-icon="star" data-size="18"></i><span data-i18n="tabCustom"></span></button>
         </div>
-        <div class="toolbar-right">
-          <label class="search"><i data-icon="search" data-size="16"></i><input id="q" data-i18n-ph="search" data-i18n-title="searchHint" autocomplete="off" spellcheck="false"></label>
-          <button class="btn primary" id="addBtn" hidden><i data-icon="plus" data-size="16"></i><span data-i18n="add"></span></button>
-        </div>
+        <label class="searchbar sm">
+          <i data-icon="search"></i>
+          <input id="q" type="search" data-i18n-ph="search" data-i18n-title="searchHint" autocomplete="off" spellcheck="false">
+          <button class="icon-btn sm" id="clear" data-i18n-title="clear" hidden><i data-icon="x" data-size="20"></i></button>
+        </label>
       </div>
 
-      <div id="panelPresets" role="tabpanel"><div class="grid" id="presetGrid"></div></div>
+      <div id="panelPinned" role="tabpanel"><div class="grid" id="pinnedGrid"></div></div>
+      <div id="panelPresets" role="tabpanel" hidden><div class="grid" id="presetGrid"></div></div>
       <div id="panelCustom" role="tabpanel" hidden>
-        <div class="msg warn" role="note"><i data-icon="triangle-alert"></i><p data-i18n="customNote"></p></div>
+        <div class="banner warn" role="note"><span class="banner-ic"><i data-icon="triangle-alert"></i></span><div><p data-i18n="customNote"></p></div></div>
         <div class="grid" id="customGrid"></div>
       </div>
       <div class="empty" id="empty" hidden></div>
@@ -51,37 +54,44 @@
 
       <h2 class="section-title" data-i18n="secGeneral"></h2>
       <div class="group">
-        <div class="setting">
+        <div class="li">
           <i data-icon="languages"></i>
           <div class="txt"><b data-i18n="langTitle"></b><span data-i18n="langDesc"></span></div>
-          <div class="select"><select id="langSel" data-i18n-title="langTitle"><option value="en">English</option><option value="vi">Tiếng Việt</option></select><i data-icon="chevron-down" data-size="16"></i></div>
+          <div class="seg" role="radiogroup" data-i18n-title="langTitle">
+            <button class="seg-btn" role="radio" data-seg="lang" data-val="en"><i class="check" data-icon="check" data-size="18"></i>English</button>
+            <button class="seg-btn" role="radio" data-seg="lang" data-val="vi"><i class="check" data-icon="check" data-size="18"></i>Tiếng Việt</button>
+            <button class="seg-btn" role="radio" data-seg="lang" data-val="auto"><i class="check" data-icon="check" data-size="18"></i><span data-i18n="langAuto"></span></button>
+          </div>
         </div>
       </div>
 
       <h2 class="section-title" data-i18n="secAppearance"></h2>
       <div class="group">
-        <div class="setting col">
+        <div class="li col">
           <i data-icon="palette"></i>
           <div class="txt"><b data-i18n="themeTitle"></b><span data-i18n="themeDesc"></span></div>
-          <div class="themes" role="radiogroup" id="themes">
-            <button class="theme-opt" role="radio" data-theme-v="light"><div class="pv light"></div><span class="lbl" data-i18n="themeLight"></span><span class="chk"><i data-icon="check" data-size="12"></i></span></button>
-            <button class="theme-opt" role="radio" data-theme-v="dark"><div class="pv dark"></div><span class="lbl" data-i18n="themeDark"></span><span class="chk"><i data-icon="check" data-size="12"></i></span></button>
-            <button class="theme-opt" role="radio" data-theme-v="auto"><div class="pv auto"></div><span class="lbl" data-i18n="themeAuto"></span><span class="chk"><i data-icon="check" data-size="12"></i></span></button>
+          <div class="themes" role="radiogroup" id="themes" data-i18n-title="themeTitle">
+            <button class="theme-opt" role="radio" data-theme-v="light"><div class="pv light"></div><span class="lbl"><i class="chk" data-icon="check" data-size="18"></i><span data-i18n="themeLight"></span></span></button>
+            <button class="theme-opt" role="radio" data-theme-v="dark"><div class="pv dark"></div><span class="lbl"><i class="chk" data-icon="check" data-size="18"></i><span data-i18n="themeDark"></span></span></button>
+            <button class="theme-opt" role="radio" data-theme-v="auto"><div class="pv auto"></div><span class="lbl"><i class="chk" data-icon="check" data-size="18"></i><span data-i18n="themeAuto"></span></span></button>
           </div>
         </div>
       </div>
 
       <h2 class="section-title" data-i18n="secBehavior"></h2>
       <div class="group">
-        <div class="setting">
+        <div class="li">
           <i data-icon="app-window"></i>
           <div class="txt"><b data-i18n="behavior"></b><span data-i18n="behaviorDesc"></span></div>
-          <div class="select"><select id="openInSel" data-i18n-title="behavior"><option value="new" data-i18n="newTab"></option><option value="current" data-i18n="curTab"></option></select><i data-icon="chevron-down" data-size="16"></i></div>
+          <div class="seg" role="radiogroup" data-i18n-title="behavior">
+            <button class="seg-btn" role="radio" data-seg="openIn" data-val="new"><i class="check" data-icon="check" data-size="18"></i><span data-i18n="newTab"></span></button>
+            <button class="seg-btn" role="radio" data-seg="openIn" data-val="current"><i class="check" data-icon="check" data-size="18"></i><span data-i18n="curTab"></span></button>
+          </div>
         </div>
-        <div class="setting">
+        <div class="li">
           <i data-icon="keyboard"></i>
           <div class="txt"><b data-i18n="chromeKeysTitle"></b><span data-i18n="chromeKeysDesc"></span></div>
-          <button class="btn" id="openShortcuts2"><i data-icon="external-link" data-size="16"></i><span data-i18n="manage"></span></button>
+          <button class="btn tonal" id="openShortcuts2"><i data-icon="external-link"></i><span data-i18n="manage"></span></button>
         </div>
       </div>
 
@@ -91,33 +101,28 @@
           <img src="icons/logo.svg" alt="">
           <div><b data-i18n="appName"></b><span><span data-i18n="version"></span> <span id="ver"></span></span></div>
         </div>
-        <div class="setting">
-          <i data-icon="user-round"></i>
-          <div class="txt"><b data-i18n="authorTitle"></b></div>
-          <span class="val">minhtrong67</span>
-        </div>
-        <div class="setting">
-          <i data-icon="sparkles"></i>
-          <div class="txt"><b data-i18n="aiTitle"></b><span data-i18n="aiDesc"></span></div>
-          <span class="val" data-i18n="aiValue"></span>
-        </div>
-        <div class="setting">
-          <i data-icon="shapes"></i>
-          <div class="txt"><b data-i18n="iconsTitle"></b></div>
-          <span class="val" data-i18n="iconsDesc"></span>
-        </div>
+        <div class="li"><i data-icon="user-round"></i><div class="txt"><b data-i18n="authorTitle"></b></div><span class="val">minhtrong67</span></div>
+        <div class="li"><i data-icon="palette"></i><div class="txt"><b data-i18n="designTitle"></b></div><span class="val" data-i18n="designValue"></span></div>
+        <div class="li"><i data-icon="sparkles"></i><div class="txt"><b data-i18n="aiTitle"></b></div><span class="val" data-i18n="aiValue"></span></div>
+        <div class="li"><i data-icon="shapes"></i><div class="txt"><b data-i18n="iconsTitle"></b></div><span class="val" data-i18n="iconsDesc"></span></div>
       </div>
     </section>
   </main>
 </div>
 
+<button class="to-top" id="toTop" data-i18n-title="toTop"><i data-icon="arrow-up"></i></button>
+<button class="fab" id="addBtn" hidden><i data-icon="plus"></i><span data-i18n="add"></span></button>
+
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <h2 id="dlgTitle"></h2>
-  <div class="field"><label for="fLabel" data-i18n="fName"></label><div class="input"><input id="fLabel" maxlength="40" autocomplete="off"></div></div>
-  <div class="field"><label for="fUrl" data-i18n="fUrl"></label><div class="input"><input id="fUrl" placeholder="chrome://settings/downloads" autocomplete="off" spellcheck="false"></div></div>
-  <div class="field"><span data-i18n="fKeys"></span><button class="rec" id="rec" type="button"></button></div>
+  <div class="tf"><input id="fLabel" maxlength="40" placeholder=" " autocomplete="off"><label for="fLabel" data-i18n="fName"></label></div>
+  <div class="field">
+    <div class="tf"><input id="fUrl" placeholder=" " autocomplete="off" spellcheck="false"><label for="fUrl" data-i18n="fUrl"></label></div>
+    <span class="support" data-i18n="fUrlHint"></span>
+  </div>
+  <div class="field"><span class="flabel" data-i18n="fKeys"></span><button class="rec" id="rec" type="button"></button></div>
   <div class="err" id="err" role="alert"></div>
-  <div class="dlg-actions"><button class="btn" id="cancel" data-i18n="cancel"></button><button class="btn primary" id="save" data-i18n="save"></button></div>
+  <div class="dlg-actions"><button class="btn text" id="cancel" data-i18n="cancel"></button><button class="btn filled" id="save" data-i18n="save"></button></div>
 </dialog>
 
 <div id="toastHost" aria-live="polite"></div>

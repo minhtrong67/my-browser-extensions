@@ -13,7 +13,7 @@ const TYPE_KEY = { visible: "typeVisible", fullpage: "typeFullPage", area: "type
 /* ---------- helpers ---------- */
 
 let toastTimer = null;
-/** Fluent toast; pass { label, onClick } to show an action button (e.g. Undo). */
+/** Snackbar; pass { label, onClick } to show an action button (e.g. Undo). */
 function showToast(key, action) {
   const t = $("toast");
   const btn = $("toastAction");
@@ -99,7 +99,7 @@ function renderHistory(history) {
   if (!history.length) {
     const li = document.createElement("li");
     li.className = "history-empty";
-    li.innerHTML = lucide.svg("image", 28) + '<p class="body-strong"></p><p class="caption"></p>';
+    li.innerHTML = '<span class="cookie">' + icons.svg("image", 36) + '</span><p class="t-head"></p><p class="t-small"></p>';
     li.children[1].textContent = i18n.t("historyEmpty");
     li.children[2].textContent = i18n.t("historyEmptySub");
     frag.appendChild(li);
@@ -110,6 +110,7 @@ function renderHistory(history) {
     const row = document.createElement("button");
     row.type = "button";
     row.className = "history-item";
+    row.style.viewTransitionName = "h-" + item.downloadId;
     row.title = `${item.filename}\n${i18n.t("showInFolder")}`;
     row.setAttribute("aria-label", `${item.filename} — ${i18n.t("showInFolder")}`);
 
@@ -130,7 +131,7 @@ function renderHistory(history) {
     info.append(name, meta);
 
     row.append(img, info);
-    row.insertAdjacentHTML("beforeend", lucide.svg("folder-open", 18));
+    row.insertAdjacentHTML("beforeend", icons.svg("folder", 24));
     row.addEventListener("click", () => revealInFolder(item));
     li.appendChild(row);
     frag.appendChild(li);
@@ -147,7 +148,7 @@ function setRadio(name, value) {
 
 function applySettingsToUI() {
   setRadio("theme", settings.theme);
-  $("languageSelect").value = settings.language;
+  setRadio("language", settings.language);
 }
 
 function relocalize() {
@@ -189,13 +190,13 @@ function wire() {
     const snapshot = historyCache;
     await store.clearHistory();
     historyCache = [];
-    renderHistory([]);
+    vt(() => renderHistory([]));
     showToast("toastCleared", {
       labelKey: "undo",
       onClick: async () => {
         await store.saveHistory(snapshot);
         historyCache = snapshot;
-        renderHistory(snapshot);
+        vt(() => renderHistory(snapshot));
       }
     });
   });
@@ -207,11 +208,11 @@ function wire() {
     persist();
   }));
 
-  $("languageSelect").addEventListener("change", (e) => {
-    settings.language = e.target.value;
-    relocalize();
+  $$('input[name="language"]').forEach((r) => r.addEventListener("change", () => {
+    settings.language = r.value;
+    vt(relocalize);
     persist();
-  });
+  }));
 
   // Keep the popup in sync when settings or history change elsewhere.
   if (chrome.storage && chrome.storage.onChanged) {
@@ -238,7 +239,7 @@ function wire() {
 /* ---------- init ---------- */
 
 (async function init() {
-  lucide.render();
+  icons.render();
   wire();
   $("viewSettings").inert = true;
 

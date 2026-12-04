@@ -1,19 +1,19 @@
 {
   "name": "smartshot-extension",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "license": "MIT",
   "author": "minhtrong67",
   "scripts": {
     "build:icons": "node scripts/build-icons.mjs",
-    "build:lucide": "node scripts/build-lucide.mjs",
-    "build:assets": "npm run build:lucide && npm run build:icons",
+    "build:symbols": "node scripts/build-symbols.mjs",
+    "build:assets": "npm run build:symbols && npm run build:icons",
     "pack": "node scripts/pack.mjs"
   },
   "devDependencies": {
+    "@material-symbols/svg-400": "^0.28.0",
     "archiver": "^7.0.1",
-    "lucide-static": "^0.469.0",
     "sharp": "^0.33.5"
   }
 }

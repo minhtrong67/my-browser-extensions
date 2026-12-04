@@ -1,28 +1,36 @@
-let cmds = {}, active = 0;
+let cmds = {}, active = 0, flat = [];
 
-function items() {
-  const q = $('#q').value.trim().toLowerCase();
-  const built = PRESETS.filter((p) => matches(q, p.en, p.vi, p.url))
-    .map((p) => ({ title: p[S.lang], url: p.url, icon: p.icon, keys: cmds['open_' + p.id] }));
-  const custom = S.customs.filter((c) => matches(q, c.label, c.url))
-    .map((c) => ({ title: c.label, url: c.url, icon: 'star', keys: c.combo }));
-  return { built, custom };
-}
+const keysOf = (it) => (it.kind === 'preset' ? cmds['open_' + it.id] : it.combo);
+const filt = (q) => (it) => matches(q, ...it.hay);
+
 function rowHtml(it, idx) {
-  return `<button class="row" role="option" data-i="${idx}" data-url="${esc(it.url)}">
-    <div class="tile">${icon(it.icon, 18)}</div>
-    <div class="info"><b>${esc(it.title)}</b><small>${esc(it.url)}</small></div>
-    <div class="keys">${it.keys ? kbds(it.keys) : ''}</div></button>`;
+  const pinned = isPinned(it.id), keys = keysOf(it), label = t(pinned ? 'unpin' : 'pin');
+  return `<li class="row${pinned ? ' pinned' : ''}" data-i="${idx}" data-id="${esc(it.id)}" style="view-transition-name:r-${esc(it.id)}">
+    <button class="row-main" data-url="${esc(it.url)}">
+      <span class="tile">${icon(it.icon, 22)}</span>
+      <span class="info"><b title="${esc(it.title)}">${esc(it.title)}</b><small>${esc(it.url)}</small></span>
+      <span class="keys">${keys ? kbds(keys) : ''}</span>
+    </button>
+    <button class="icon-btn pin" data-pin="${esc(it.id)}" aria-pressed="${pinned}" title="${esc(label)}" aria-label="${esc(label)}">${icon(pinned ? 'pin-fill' : 'pin', 22)}</button>
+  </li>`;
 }
-let flat = [];
+function section(title, list, iconName) {
+  if (!list.length) return '';
+  return `<section><h2 class="sec-title">${iconName ? icon(iconName, 16) : ''}${esc(title)}</h2><ul class="seg-list">${list.map((it) => rowHtml(it, flat.push(it) - 1)).join('')}</ul></section>`;
+}
 function render() {
-  const { built, custom } = items();
-  flat = [...built, ...custom];
-  let i = 0, html = '';
-  if (built.length) html += `<div class="pop-sec">${esc(t('tabPresets'))}</div>` + built.map((it) => rowHtml(it, i++)).join('');
-  if (custom.length) html += `<div class="pop-sec">${esc(t('tabCustom'))}</div>` + custom.map((it) => rowHtml(it, i++)).join('');
-  if (!flat.length) html = `<div class="empty"><div class="tile">${icon('search-x', 24)}</div><b>${esc(t('noResults'))}</b><span>${esc(t('noResultsHint'))}</span></div>`;
+  const q = $('#q').value.trim().toLowerCase();
+  const all = allItems(), f = filt(q);
+  const pinned = pinnedItems(all).filter(f);
+  const rest = (list) => list.filter((it) => f(it) && !isPinned(it.id));
+  flat = [];
+  let html = section(t('tabPinned'), pinned, 'pin-fill') + section(t('tabPresets'), rest(all.built)) + section(t('tabCustom'), rest(all.custom));
+  if (!flat.length) html = `<div class="empty"><div class="cookie">${icon('search-x', 36)}</div><b>${esc(t('noResults'))}</b><span>${esc(t('noResultsHint'))}</span></div>`;
+  const keep = $('#list').scrollTop, fid = document.activeElement && document.activeElement.dataset.pin;
   $('#list').innerHTML = html;
+  $('#list').scrollTop = keep;
+  if (fid) { const b = $(`[data-pin="${CSS.escape(fid)}"]`); if (b) b.focus(); }   // keep keyboard focus on the toggled pin
+  $('#clear').hidden = !q;
   active = Math.min(active, Math.max(flat.length - 1, 0));
   mark(false);
 }
@@ -32,17 +40,35 @@ function mark(scroll = true) {
 }
 const go = (url) => { openUrl(url); window.close(); };
 
-$('#list').addEventListener('click', (e) => { const r = e.target.closest('.row'); if (r) go(r.dataset.url); });
-$('#list').addEventListener('mousemove', (e) => { const r = e.target.closest('.row'); if (r && +r.dataset.i !== active) { active = +r.dataset.i; mark(false); } });
+$('#list').addEventListener('click', (e) => {
+  const pin = e.target.closest('[data-pin]');
+  if (pin) {
+    const id = pin.dataset.pin;
+    togglePin(id);
+    vt(() => {
+      render();
+      const row = $(`.row[data-id="${CSS.escape(id)}"]`);
+      if (row) { active = +row.dataset.i; mark(false); popIcon($('.pin', row)); }
+    });
+    return;
+  }
+  const r = e.target.closest('.row-main'); if (r) go(r.dataset.url);
+});
+$('#list').addEventListener('mousemove', (e) => {
+  const r = e.target.closest('.row');
+  if (r && +r.dataset.i !== active) { active = +r.dataset.i; mark(false); }
+});
 $('#q').addEventListener('input', () => { active = 0; render(); });
+$('#clear').onclick = () => { $('#q').value = ''; active = 0; render(); $('#q').focus(); };
 document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, flat.length - 1); mark(); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); mark(); }
-  else if (e.key === 'Enter' && flat[active]) { e.preventDefault(); go(flat[active].url); }
+  else if (e.key === 'Enter' && flat[active] && !e.target.closest('button')) { e.preventDefault(); go(flat[active].url); }
 });
 $('#manage').onclick = () => { chrome.tabs.create({ url: optionsUrl('#shortcuts') }); window.close(); };
 $('#gear').onclick = () => { chrome.tabs.create({ url: optionsUrl('#settings') }); window.close(); };
 watchSettings(() => { applyI18n(); render(); });
+initToTop($('#toTop'), $('#list'));
 
 (async () => {
   hydrateIcons();

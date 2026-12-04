@@ -4,13 +4,14 @@
 
 # SmartShot — Screenshot
 
-**Capture the visible area, a full page or any selection and save it as a PNG — in a clean Microsoft Fluent interface.**
+**Capture the visible area, a full page or any selection and save it as a PNG.**
 Free, open source and 100% on-device.
 
-![Version](https://img.shields.io/badge/version-1.4.0-0F6CBD)
-![Manifest](https://img.shields.io/badge/Manifest-V3-0F6CBD)
-![License](https://img.shields.io/badge/license-MIT-0F6CBD)
-![Languages](https://img.shields.io/badge/lang-EN%20%7C%20VI-0F6CBD)
+![Version](https://img.shields.io/badge/version-1.5.0-0060AB)
+![Manifest](https://img.shields.io/badge/Manifest-V3-0060AB)
+![Design](https://img.shields.io/badge/design-Material%203%20Expressive-0060AB)
+![License](https://img.shields.io/badge/license-MIT-0060AB)
+![Languages](https://img.shields.io/badge/lang-EN%20%7C%20VI-0060AB)
 
 [English](README.md) · [Tiếng Việt](README.vi.md)
 
@@ -27,33 +28,32 @@ Free, open source and 100% on-device.
 ## Features
 
 **Capture**
-- **Visible area** — exactly what's on screen.
-- **Full page** — scrolls and stitches one seamless tall image; sticky/fixed elements appear only once; works with `scroll-behavior: smooth` pages; very tall pages are capped at the browser's canvas limit.
+- **Visible area** — exactly what is on screen.
+- **Full page** — scrolls and stitches one seamless image. Sticky and fixed elements appear once, and pages with `scroll-behavior: smooth` are handled. Very tall pages are capped at the browser's canvas limit.
 - **Selected area** — drag a rectangle with a live size label.
-- Every capture is saved as a PNG straight to your default Downloads folder.
-- **Keyboard shortcuts** — `Alt+Shift+V` visible, `Alt+Shift+F` full page, `Alt+Shift+S` selected area (change them on `chrome://extensions/shortcuts`; the popup always shows the current keys).
+- Every capture is saved as a PNG to your default Downloads folder.
 
 **Recent captures**
-- The last 10 captures with thumbnails; click one to **show the file in its folder**.
-- **Clear** the list with an **Undo** toast in case it was a misclick.
+- The last 10 captures with thumbnails. Select one to show the file in its folder.
+- **Clear** the list, with **Undo** if it was a misclick.
 
-**Settings** (inside the popup — no extra tab)
-- **Theme** — Light / Dark / System.
-- **Language** — Auto (device) / English / Tiếng Việt.
-- **Keyboard shortcuts** — one click to the shortcuts page.
-- **About** — version, author **minhtrong67** and AI assistant **Claude** (Anthropic).
+**Settings** (inside the popup, no extra tab)
+- **Theme** — Light, Dark or System.
+- **Language** — English, Tiếng Việt or System.
+- **Keyboard shortcuts** — one click to Chrome's shortcut page.
+- **About** — version, author and AI assistance.
 
-**Design** — Microsoft Fluent 2: system font, Lucide icons, 4/8 px corner radii, subtle elevation, visible keyboard focus and reduced-motion support.
+**Design** — Material 3 Expressive: tonal color roles, shape morphing, spring motion and ripples. It uses the system font and respects reduced-motion settings.
 
-**Privacy** — no analytics, no network requests, minimal permissions (`activeTab`, `scripting`, `storage`, `offscreen`, `downloads`).
+**Privacy** — no analytics, no network requests and minimal permissions.
 
 ## Installation
 
 **From the release package**
 1. Download `download/SmartShot-Setup.zip` and extract it to a permanent folder.
-2. Open `chrome://extensions` and enable **Developer mode**.
+2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the extracted folder.
-4. Pin the blue SmartShot icon to the toolbar.
+4. Pin SmartShot to the toolbar.
 
 **From source**
 ```bash
@@ -61,39 +61,62 @@ git clone https://github.com/minhtrong67/web-screenshot-ext.git
 ```
 Load the cloned folder with **Load unpacked**. No build step is needed to run the extension.
 
-> Requires Chrome / Edge / Brave **109+** (Offscreen Documents API).
+> Requires Chrome, Edge or Brave **109+** (Offscreen Documents API).
+
+## Keyboard shortcuts
+
+| Action | Default |
+|---|---|
+| Visible area | `Alt+Shift+V` |
+| Full page | `Alt+Shift+F` |
+| Selected area | `Alt+Shift+S` |
+
+Change them at `chrome://extensions/shortcuts`. The popup always shows the current keys.
+
+## Permissions
+
+| Permission | Why |
+|---|---|
+| `activeTab`, `scripting` | Capture and draw the selection overlay on the current tab only |
+| `offscreen` | Stitch and encode images off the main thread |
+| `downloads` | Save PNG files and reveal them in their folder |
+| `storage` | Keep your settings and the recent-captures list |
 
 ## Tech stack
 
-- **Manifest V3**: service worker + Offscreen Document (canvas work) + content script injected on demand
-- Plain **HTML / CSS / JavaScript** — no framework, no runtime dependencies
-- **Fluent 2** design tokens written by hand in `css/fluent.css`, with the platform's default system font
-- **[Lucide](https://lucide.dev)** icons, bundled inline
+- **Manifest V3** — service worker, Offscreen Document for canvas work, content script injected on demand
+- Plain **HTML, CSS and JavaScript** — no framework, no runtime dependencies
+- **Material 3 Expressive** tokens written by hand in `css/m3e.css` (seed `#0F6CBD`, vibrant scheme)
+- **[Material Symbols](https://fonts.google.com/icons)** icons, bundled inline
 
 ## Project structure
 
 ```
 manifest.json   popup.html   offscreen.html
-css/            fluent.css (tokens + components) · popup.css (layout)
-js/             background · content · offscreen · main (popup) · i18n · storage · theme · boot · lucide
-icons/          extension icons (Fluent style)     screenshots/   README images
-scripts/        build-lucide · build-icons · pack
+css/            m3e.css (tokens + components) · popup.css (layout)
+js/             background · content · offscreen · main (popup) · i18n · storage
+                theme · boot · icons · motion
+icons/          extension icons (M3E)      screenshots/   README images
+scripts/        build-symbols · build-icons · pack
 ```
 
 ## Development
 
 ```bash
 npm install
-npm run build:assets   # Lucide sprite (js/lucide.js) + extension icons
+npm run build:assets   # js/icons.js (Material Symbols) + extension icons
 npm run pack           # dist/SmartShot-v<version>.zip + download/SmartShot-Setup.zip
 ```
 
 ## Known limitations
 
 - Pages that scroll inside an inner container (not the whole page) are captured as a single visible frame.
-- Browser pages (`chrome://…`) and the Web Store can't be captured.
-- Chrome allows about two captures per second, so full-page capture of long pages takes a moment.
+- Browser pages (`chrome://…`) and the Web Store cannot be captured.
+- Chrome allows about two captures per second, so long pages take a moment.
 
-## Author
+## Credits
 
-Created by **minhtrong67** with AI support from **Claude** (Anthropic). Released under the [MIT License](LICENSE).
+- **Author:** minhtrong67
+- **AI assistance:** Claude Sonnet 5.5
+- **Icons:** [Material Symbols](https://fonts.google.com/icons) (Apache License 2.0)
+- Released under the [MIT License](LICENSE).

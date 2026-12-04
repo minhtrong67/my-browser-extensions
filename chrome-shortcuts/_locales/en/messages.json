@@ -3,7 +3,7 @@
   "message": "Settings Shortcuts"
  },
  "extDesc": {
-  "message": "Open any Chrome settings page instantly with your own keyboard shortcuts."
+  "message": "Open any Chrome page with your own keyboard shortcuts."
  },
  "cmd_main": {
   "message": "Open: Chrome Settings"

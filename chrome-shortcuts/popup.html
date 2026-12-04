@@ -7,14 +7,21 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="popup">
-  <div class="pop-head">
+  <header class="pop-head">
     <img src="icons/logo.svg" alt="">
-    <b data-i18n="appName"></b>
-    <button class="btn subtle sq" id="gear" data-i18n-title="popupSettings"><i data-icon="settings" data-size="18"></i></button>
+    <h1 data-i18n="appName"></h1>
+    <button class="icon-btn" id="gear" data-i18n-title="popupSettings"><i data-icon="settings"></i></button>
+  </header>
+  <div class="pop-search">
+    <label class="searchbar">
+      <i data-icon="search"></i>
+      <input id="q" type="search" data-i18n-ph="search" data-i18n-title="search" autocomplete="off" spellcheck="false" autofocus>
+      <button class="icon-btn" id="clear" data-i18n-title="clear" hidden><i data-icon="x"></i></button>
+    </label>
   </div>
-  <div class="pop-search"><label class="search"><i data-icon="search" data-size="16"></i><input id="q" data-i18n-ph="search" autocomplete="off" spellcheck="false" autofocus></label></div>
-  <div class="pop-list" id="list" role="listbox"></div>
-  <div class="pop-foot"><button class="btn primary" id="manage"><i data-icon="keyboard" data-size="16"></i><span data-i18n="popupManage"></span></button></div>
+  <div class="pop-list" id="list"></div>
+  <button class="to-top" id="toTop" data-i18n-title="toTop"><i data-icon="arrow-up"></i></button>
+  <footer class="pop-foot"><button class="btn filled lg" id="manage"><i data-icon="keyboard"></i><span data-i18n="popupManage"></span></button></footer>
 <script src="icons.js"></script><script src="i18n.js"></script><script src="presets.js"></script><script src="common.js"></script><script src="popup.js"></script>
 </body>
 </html>
