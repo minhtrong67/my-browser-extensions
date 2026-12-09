@@ -1,6 +1,5 @@
-// Photo Converter — popup script (author: minhtrong67, built with Claude)
+// Photo Converter — popup script (author: minhtrong67)
 
-const LANDING_PAGE = "index.html"; // packaged landing page, opened in a new tab (no deploy URL needed)
 const MAX_SIDE = 16384;
 const MAX_AREA = 268435456; // Chrome canvas area limit
 
@@ -11,19 +10,20 @@ let queueSeq = 0;
 let singleId = null; // id of the image the single-image fields were last synced to
 let hadImages = false;
 let busy = false;
+let started = false; // false until the first render is done (no enter animations on open)
 const opt = { format: "png", quality: 90 };
 
 const $ = (id) => document.getElementById(id);
 const refs = {};
 [
   "view-converter", "view-settings", "settingsBtn", "backBtn", "dropZone", "fileInput", "urlInput", "loadUrlBtn",
-  "queueCard", "queueList", "queueCount", "clearQueueBtn", "optionsCard", "formatSeg", "qualityRow", "qualitySlider",
-  "qualityValue", "resizeGroup", "optResize", "resizeBatchHint", "resizeRow", "widthInput", "heightInput", "lockBtn",
-  "filenameRow", "filenameInput", "convertBtn", "convertLabel", "historyCard", "historyList", "exportHistoryBtn",
-  "clearHistoryBtn", "swatches", "colorName", "themeSeg", "langSeg", "advanced", "defaultFormatSeg",
-  "defaultQualitySlider", "defaultQualityValue", "optShowHistory", "historyLimitSeg", "menuOriginal", "menuPng",
-  "menuJpeg", "menuWebp", "optAskFilename", "optShowNotification", "exportSettingsBtn", "importSettingsBtn",
-  "importSettingsFile", "resetBtn", "resetLabel", "landingBtn", "versionLabel", "toast"
+  "queueReveal", "queueList", "queueCount", "clearQueueBtn", "optionsReveal", "formatSeg", "qualityRow", "qualitySlider",
+  "qualityValue", "resizeSwitchRow", "optResize", "hintReveal", "resizeRow", "widthInput", "heightInput", "lockBtn",
+  "filenameRow", "filenameInput", "convertBtn", "convertLabel", "historyReveal", "historyList", "exportHistoryBtn",
+  "clearHistoryBtn", "swatches", "swatchReveal", "optMaterialYou", "materialYouSub", "optSystemFont", "themeSeg", "langSeg",
+  "defaultFormatSeg", "defaultQualitySlider", "defaultQualityValue", "optShowHistory", "historyLimitReveal", "historyLimitSeg",
+  "menuOriginal", "menuPng", "menuJpeg", "menuWebp", "optAskFilename", "optShowNotification", "exportSettingsBtn",
+  "importSettingsBtn", "importSettingsFile", "resetBtn", "resetLabel", "versionLabel", "toast", "settingsScroll", "converterScroll"
 ].forEach((id) => (refs[id] = $(id)));
 
 /* ============ Small helpers ============ */
@@ -69,7 +69,7 @@ function downloadBlobAs(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
-/** Material ripple — one delegated listener for every .ripple element. */
+/** Ripple — one delegated listener for every .ripple element. */
 document.addEventListener("pointerdown", (e) => {
   const t = e.target.closest && e.target.closest(".ripple");
   if (!t || t.disabled) return;
@@ -96,22 +96,24 @@ function armDestructive(btn, labelEl, normalKey, onConfirm) {
   };
 }
 
-/** Segmented control helpers. */
+/** Shows/hides an animated .reveal wrapper. */
+function setOpen(el, open) { el.classList.toggle("is-collapsed", !open); }
+
+/** Segmented (connected button group) helpers. */
 function setSeg(seg, value) {
   seg.querySelectorAll(".seg").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.value === String(value))));
 }
 function bindSeg(seg, onChange) {
   seg.addEventListener("click", (e) => {
     const b = e.target.closest(".seg");
-    if (!b) return;
+    if (!b || b.getAttribute("aria-checked") === "true") return;
     setSeg(seg, b.dataset.value);
     onChange(b.dataset.value);
   });
 }
 
 function setSliderFill(slider) {
-  const pct = ((slider.value - slider.min) / (slider.max - slider.min)) * 100;
-  slider.style.setProperty("--p", `${pct}%`);
+  slider.style.setProperty("--pf", String((slider.value - slider.min) / (slider.max - slider.min)));
 }
 
 /* ============ Views ============ */
@@ -122,7 +124,7 @@ function showView(name) {
   refs["view-converter"].classList.toggle("is-active", !settingsOn);
   refs["view-settings"].inert = !settingsOn;
   refs["view-converter"].inert = settingsOn;
-  if (settingsOn) refs["view-settings"].querySelector(".scroll").scrollTop = 0;
+  if (settingsOn) refs.settingsScroll.scrollTop = 0;
   (settingsOn ? refs.backBtn : refs.settingsBtn).focus({ preventScroll: true });
 }
 
@@ -179,14 +181,14 @@ async function loadImageFromUrl(raw) {
   if (!url) return;
   let parsed;
   try { parsed = new URL(url); } catch (_) { return showToast("toastInvalidUrl"); }
-  if (!/^(https?:|data:image\/)/i.test(parsed.protocol + (parsed.protocol === "data:" ? parsed.pathname : ""))) return showToast("toastInvalidUrl");
+  if (!(parsed.protocol === "http:" || parsed.protocol === "https:" || (parsed.protocol === "data:" && /^image\//i.test(parsed.pathname)))) return showToast("toastInvalidUrl");
   refs.loadUrlBtn.disabled = true;
   try {
     const resp = await fetch(url, { credentials: "omit" });
     if (!resp.ok) throw new Error("fetch failed");
     const blob = await resp.blob();
     let name = "image";
-    try { name = decodeURIComponent(parsed.pathname.split("/").filter(Boolean).pop() || "image"); } catch (_) {}
+    try { if (parsed.protocol !== "data:") name = decodeURIComponent(parsed.pathname.split("/").filter(Boolean).pop() || "image"); } catch (_) {}
     if (await addImageBlob(blob, name)) {
       refs.urlInput.value = "";
       renderQueue();
@@ -214,33 +216,36 @@ function removeFromQueue(id, li) {
     URL.revokeObjectURL(img.objectUrl);
     queue = queue.filter((i) => i.id !== id);
     renderQueue();
-  }, 240);
+  }, 260);
 }
 
 function makeQueueItem(img) {
   const li = document.createElement("li");
-  li.className = "queue-item";
+  li.className = "li" + (started ? " is-new" : "");
   li.dataset.id = img.id;
   li.innerHTML = `
-    <img class="queue-item-thumb checker" alt="">
-    <div class="info"><span class="name"></span><span class="meta"></span></div>
-    <button class="icon-btn ripple" type="button"><svg class="icon icon-sm"><use href="#i-x"/></svg></button>`;
+    <div class="li-in"><div class="li-body">
+      <img class="thumb checker" alt="">
+      <div class="info"><span class="name"></span><span class="meta"></span></div>
+      <button class="icon-btn ripple" type="button"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
+    </div></div>`;
   li.querySelector("img").src = img.objectUrl;
   li.querySelector(".name").textContent = img.name;
   li.querySelector(".meta").textContent = `${img.width}\u00D7${img.height} \u00B7 ${formatBytes(img.size)}`;
   const btn = li.querySelector("button");
+  btn.dataset.i18nTitle = "removeImage";
   btn.title = i18n.t("removeImage");
   btn.setAttribute("aria-label", i18n.t("removeImage"));
-  btn.dataset.i18nTitle = "removeImage";
   btn.addEventListener("click", () => removeFromQueue(img.id, li));
+  li.addEventListener("animationend", () => li.classList.remove("is-new"), { once: true });
   return li;
 }
 
 function renderQueue() {
   const n = queue.length;
-  refs.queueCard.classList.toggle("hidden", n === 0);
-  refs.optionsCard.classList.toggle("hidden", n === 0);
-  refs.queueCount.textContent = i18n.t("queueCount", n);
+  setOpen(refs.queueReveal, n > 0);
+  setOpen(refs.optionsReveal, n > 0);
+  if (n > 0) refs.queueCount.textContent = i18n.t("queueCount", n);
 
   // keyed diff: keep existing nodes (no flicker / re-animation), add new, drop stale
   const existing = new Map([...refs.queueList.children].map((li) => [Number(li.dataset.id), li]));
@@ -249,6 +254,7 @@ function renderQueue() {
     else refs.queueList.appendChild(makeQueueItem(img));
   });
   existing.forEach((li) => li.remove());
+  if (n === 0) refs.queueList.textContent = ""; // nothing visible anymore → clean up after the collapse starts
 
   if (n > 0 && !hadImages) { // first image → start from the user's defaults
     opt.format = settings.defaultFormat;
@@ -257,11 +263,11 @@ function renderQueue() {
   hadImages = n > 0;
 
   const single = n === 1;
-  refs.optResize.closest(".switch").classList.toggle("hidden", !single);
-  refs.resizeBatchHint.classList.toggle("hidden", single || n === 0);
-  refs.filenameRow.classList.toggle("hidden", !single);
+  setOpen(refs.resizeSwitchRow, single);
+  setOpen(refs.hintReveal, n > 1);
+  setOpen(refs.filenameRow, single);
   if (!single) { refs.optResize.checked = false; singleId = null; }
-  refs.resizeRow.classList.toggle("is-collapsed", !(single && refs.optResize.checked));
+  setOpen(refs.resizeRow, single && refs.optResize.checked);
 
   if (single && singleId !== queue[0].id) { // sync fields only when the single image actually changed
     singleId = queue[0].id;
@@ -269,7 +275,7 @@ function renderQueue() {
     refs.heightInput.value = queue[0].height;
     refs.filenameInput.value = baseName(queue[0].name);
     refs.optResize.checked = false;
-    refs.resizeRow.classList.add("is-collapsed");
+    setOpen(refs.resizeRow, false);
   }
   syncOptionsUI();
 }
@@ -279,14 +285,14 @@ function syncOptionsUI() {
   refs.qualitySlider.value = opt.quality;
   refs.qualityValue.textContent = `${opt.quality}%`;
   setSliderFill(refs.qualitySlider);
-  refs.qualityRow.classList.toggle("is-collapsed", opt.format === "png");
+  setOpen(refs.qualityRow, opt.format !== "png");
   updateConvertLabel();
 }
 
 function updateConvertLabel() {
   if (busy) return;
   const n = queue.length;
-  refs.convertLabel.textContent = n > 1 ? i18n.t("convertAll", n) : i18n.t("convertOne");
+  if (n > 0) refs.convertLabel.textContent = n > 1 ? i18n.t("convertAll", n) : i18n.t("convertOne");
   refs.convertBtn.disabled = n === 0;
 }
 
@@ -345,7 +351,8 @@ async function convertAndDownload() {
         w = Math.round(Number(refs.widthInput.value)) || src.width;
         h = Math.round(Number(refs.heightInput.value)) || src.height;
       }
-      if (w < 1 || h < 1 || w > MAX_SIDE || h > MAX_SIDE || w * h > MAX_AREA) return showToast("toastTooLarge");
+      if (w < 1 || h < 1 || w > MAX_SIDE || h > MAX_SIDE) return showToast("toastBadSize");
+      if (w * h > MAX_AREA) return showToast("toastTooLarge");
       const d = await decodeBlob(src.blob);
       let out;
       try { out = await encodeImage(d, format, quality, w, h); } finally { d.close(); }
@@ -382,50 +389,81 @@ async function convertAndDownload() {
   }
 }
 
-/* ============ History ============ */
+/* ============ History (keyed, so open popups never flicker) ============ */
+
+const historyKey = (h) => `${h.ts}|${h.filename}`;
+
+function makeHistoryItem(item) {
+  const li = document.createElement("li");
+  li.className = "li" + (started ? " is-new" : "");
+  li.dataset.key = historyKey(item);
+  const canRedo = item.source === "context-menu" && item.originalUrl;
+  if (canRedo) li.classList.add("is-clickable");
+
+  const inner = document.createElement("div");
+  inner.className = "li-in";
+  const body = document.createElement("div");
+  body.className = "li-body" + (canRedo ? " ripple" : "");
+  const thumb = document.createElement("img");
+  thumb.className = "thumb checker";
+  thumb.alt = "";
+  if (item.thumbnail) thumb.src = item.thumbnail;
+  const info = document.createElement("div");
+  info.className = "info";
+  const name = document.createElement("span");
+  name.className = "name";
+  name.textContent = item.filename || item.originalName || "image";
+  const meta = document.createElement("span");
+  meta.className = "meta";
+  meta.dataset.source = item.source === "context-menu" ? "sourceContextMenu" : "sourcePopup";
+  meta.dataset.format = FORMAT_LABEL[item.format] || "menuPng";
+  info.append(name, meta);
+  body.append(thumb, info);
+  if (canRedo) {
+    const b = document.createElement("span");
+    b.className = "icon-btn";
+    b.dataset.i18nTitle = "redoAction";
+    b.innerHTML = '<svg class="icon icon-sm"><use href="#i-convert"/></svg>';
+    body.appendChild(b);
+    body.addEventListener("click", () => redoHistoryItem(item));
+  }
+  inner.appendChild(body);
+  li.appendChild(inner);
+  li.addEventListener("animationend", () => li.classList.remove("is-new"), { once: true });
+  return li;
+}
+
+function labelHistoryMeta(root) {
+  root.querySelectorAll(".meta[data-source]").forEach((m) => {
+    m.textContent = `${i18n.t(m.dataset.source)} \u00B7 ${i18n.t(m.dataset.format)}`;
+  });
+}
 
 function renderHistory() {
   const list = refs.historyList;
-  list.innerHTML = "";
+  list.querySelectorAll(".history-empty").forEach((n) => n.remove());
+  const existing = new Map([...list.querySelectorAll(":scope > .li")].map((li) => [li.dataset.key, li]));
+  const wanted = historyCache.map(historyKey);
+  existing.forEach((li, key) => { if (!wanted.includes(key)) li.remove(); });
+
+  let prev = null;
+  historyCache.forEach((item) => {
+    const key = historyKey(item);
+    let li = existing.get(key);
+    if (!li || !li.isConnected) li = makeHistoryItem(item);
+    const expected = prev ? prev.nextSibling : list.firstChild;
+    if (li !== expected) list.insertBefore(li, expected);
+    prev = li;
+  });
   if (!historyCache.length) {
     const li = document.createElement("li");
     li.className = "history-empty";
     li.textContent = i18n.t("historyEmpty");
+    li.dataset.i18n = "historyEmpty";
     list.appendChild(li);
-    return;
   }
-  const frag = document.createDocumentFragment();
-  historyCache.forEach((item) => {
-    const li = document.createElement("li");
-    const canRedo = item.source === "context-menu" && item.originalUrl;
-    if (canRedo) li.classList.add("is-clickable", "ripple");
-    const thumb = document.createElement("img");
-    thumb.className = "history-thumb checker";
-    thumb.alt = "";
-    if (item.thumbnail) thumb.src = item.thumbnail;
-    const info = document.createElement("div");
-    info.className = "info";
-    const name = document.createElement("span");
-    name.className = "name";
-    name.textContent = item.filename || item.originalName || "image";
-    const meta = document.createElement("span");
-    meta.className = "meta";
-    meta.textContent = `${i18n.t(item.source === "context-menu" ? "sourceContextMenu" : "sourcePopup")} \u00B7 ${i18n.t(FORMAT_LABEL[item.format] || "menuPng")}`;
-    info.append(name, meta);
-    li.append(thumb, info);
-    if (canRedo) {
-      const b = document.createElement("button");
-      b.className = "icon-btn";
-      b.type = "button";
-      b.title = i18n.t("redoAction");
-      b.setAttribute("aria-label", i18n.t("redoAction"));
-      b.innerHTML = '<svg class="icon icon-sm"><use href="#i-rotate-ccw"/></svg>';
-      li.appendChild(b);
-      li.addEventListener("click", () => redoHistoryItem(item));
-    }
-    frag.appendChild(li);
-  });
-  list.appendChild(frag);
+  i18n.apply(list);
+  labelHistoryMeta(list);
 }
 
 function redoHistoryItem(item) {
@@ -439,19 +477,20 @@ function redoHistoryItem(item) {
 /* ============ Settings UI ============ */
 
 function renderSwatches() {
-  refs.swatches.innerHTML = "";
-  MD_COLORS.forEach((c) => {
+  refs.swatches.textContent = "";
+  SWATCHES.forEach((c) => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "swatch ripple";
     b.setAttribute("role", "radio");
     b.dataset.hex = c.hex;
     b.style.setProperty("--c", c.hex);
-    b.style.setProperty("--on", _onColor(c.hex));
+    b.style.setProperty("--on", onColorFor(c.hex));
     b.innerHTML = '<svg class="icon"><use href="#i-check"/></svg>';
     b.addEventListener("click", () => {
+      if (settings.color === c.hex) return;
       settings.color = c.hex;
-      themeManager.apply(null, c.hex);
+      themeManager.apply(settings);
       syncSwatches();
       persist();
     });
@@ -461,17 +500,24 @@ function renderSwatches() {
 }
 
 function syncSwatches() {
-  let name = "";
   refs.swatches.querySelectorAll(".swatch").forEach((b) => {
-    const on = b.dataset.hex.toUpperCase() === settings.color.toUpperCase();
+    const on = b.dataset.hex === settings.color;
     b.setAttribute("aria-checked", String(on));
-    const c = MD_COLORS.find((x) => x.hex === b.dataset.hex);
-    b.title = b.ariaLabel = c[i18n.lang];
-    if (on) name = c[i18n.lang];
+    const c = SWATCHES.find((x) => x.hex === b.dataset.hex);
+    b.title = c[i18n.lang];
+    b.setAttribute("aria-label", c[i18n.lang]);
   });
-  refs.colorName.textContent = name;
-  refs.colorName.classList.toggle("hidden", !name);
 }
+
+/** Material You row: swatches fold away only while the system accent really drives the palette. */
+function syncColorUI() {
+  const unavailable = settings.materialYou && !themeManager.accent;
+  refs.materialYouSub.textContent = i18n.t(unavailable ? "materialYouNA" : "materialYouSub");
+  refs.materialYouSub.dataset.i18n = unavailable ? "materialYouNA" : "materialYouSub";
+  setOpen(refs.swatchReveal, !themeManager.dynamicActive);
+}
+
+function setChip(el, on) { el.setAttribute("aria-pressed", String(!!on)); }
 
 function applySettingsToUI() {
   setSeg(refs.themeSeg, settings.theme);
@@ -481,46 +527,44 @@ function applySettingsToUI() {
   refs.defaultQualitySlider.value = settings.defaultQuality;
   refs.defaultQualityValue.textContent = `${settings.defaultQuality}%`;
   setSliderFill(refs.defaultQualitySlider);
-  ["optShowHistory:showHistory", "menuOriginal:menuOriginal", "menuPng:menuPng", "menuJpeg:menuJpeg", "menuWebp:menuWebp",
-    "optAskFilename:askFilename", "optShowNotification:showNotification"].forEach((p) => {
-    const [ref, key] = p.split(":");
-    refs[ref].checked = settings[key];
-  });
-  refs.historyCard.classList.toggle("hidden", !settings.showHistory);
+  refs.optMaterialYou.checked = settings.materialYou;
+  refs.optSystemFont.checked = settings.systemFont;
+  refs.optShowHistory.checked = settings.showHistory;
+  refs.optAskFilename.checked = settings.askFilename;
+  refs.optShowNotification.checked = settings.showNotification;
+  ["menuOriginal", "menuPng", "menuJpeg", "menuWebp"].forEach((k) => setChip(refs[k], settings[k]));
+  setOpen(refs.historyReveal, settings.showHistory);
+  setOpen(refs.historyLimitReveal, settings.showHistory);
   syncSwatches();
+  syncColorUI();
 }
 
-function applyLanguage(lang) {
-  settings.language = lang;
-  i18n.setLang(lang);
-  renderQueue();
-  renderHistory();
+function applyLanguage(pref) {
+  settings.language = pref;
+  i18n.setLang(resolveLanguage(pref));
+  updateConvertLabel();
+  if (queue.length) refs.queueCount.textContent = i18n.t("queueCount", queue.length);
+  labelHistoryMeta(refs.historyList);
+  refs.resetLabel.textContent = i18n.t("resetDefault");
   syncSwatches();
-}
-
-function openLanding() {
-  const hash = `#theme=${settings.theme}&lang=${settings.language}&color=${encodeURIComponent(settings.color)}`;
-  try {
-    chrome.tabs.create({ url: chrome.runtime.getURL(LANDING_PAGE) + hash });
-  } catch (_) {
-    window.open(LANDING_PAGE + hash, "_blank", "noopener");
-  }
+  syncColorUI();
 }
 
 /* ============ Event wiring ============ */
 
 refs.settingsBtn.addEventListener("click", () => showView("settings"));
 refs.backBtn.addEventListener("click", () => showView("converter"));
-refs.landingBtn.addEventListener("click", openLanding);
 
-// Drop zone (multi-file). Counter avoids flicker when the pointer crosses child nodes.
+// Drop zone (multi-file). A counter avoids flicker when the pointer crosses child nodes.
 const dz = refs.dropZone;
+let dragDepth = 0;
 dz.addEventListener("click", () => refs.fileInput.click());
 dz.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); refs.fileInput.click(); } });
-dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("drag-over"); });
-dz.addEventListener("dragleave", () => dz.classList.remove("drag-over"));
+dz.addEventListener("dragenter", () => { dragDepth++; dz.classList.add("drag-over"); });
+dz.addEventListener("dragleave", () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) dz.classList.remove("drag-over"); });
 dz.addEventListener("drop", (e) => {
   e.preventDefault();
+  dragDepth = 0;
   dz.classList.remove("drag-over");
   if (e.dataTransfer.files.length) loadImagesFromFiles(e.dataTransfer.files);
 });
@@ -532,13 +576,16 @@ refs.fileInput.addEventListener("change", (e) => {
 });
 
 document.addEventListener("paste", (e) => {
+  if (refs["view-settings"].classList.contains("is-active")) return;
   const files = [...(e.clipboardData ? e.clipboardData.items : [])].filter((i) => i.type.startsWith("image/")).map((i) => i.getAsFile()).filter(Boolean);
   if (!files.length) return;
   e.preventDefault();
-  Promise.all(files.map((f, i) => addImageBlob(f, `pasted-${Date.now()}-${i + 1}.png`))).then((r) => {
+  (async () => {
+    let ok = 0;
+    for (let i = 0; i < files.length; i++) if (await addImageBlob(files[i], `pasted-${Date.now()}-${i + 1}.png`)) ok++;
     renderQueue();
-    if (r.some(Boolean)) showToast("toastPasted");
-  });
+    if (ok) showToast("toastPasted");
+  })();
 });
 
 refs.loadUrlBtn.addEventListener("click", () => loadImageFromUrl(refs.urlInput.value));
@@ -551,7 +598,7 @@ refs.qualitySlider.addEventListener("input", () => {
   refs.qualityValue.textContent = `${opt.quality}%`;
   setSliderFill(refs.qualitySlider);
 });
-refs.optResize.addEventListener("change", () => refs.resizeRow.classList.toggle("is-collapsed", !refs.optResize.checked));
+refs.optResize.addEventListener("change", () => setOpen(refs.resizeRow, refs.optResize.checked));
 refs.lockBtn.addEventListener("click", () => {
   const on = refs.lockBtn.getAttribute("aria-pressed") !== "true";
   refs.lockBtn.setAttribute("aria-pressed", String(on));
@@ -586,8 +633,19 @@ refs.clearHistoryBtn.addEventListener("click", armDestructive(refs.clearHistoryB
 }));
 
 // --- settings controls
-bindSeg(refs.themeSeg, (v) => { settings.theme = v; themeManager.apply(v); persist(); });
+bindSeg(refs.themeSeg, (v) => { settings.theme = v; themeManager.apply(settings); persist(); });
 bindSeg(refs.langSeg, (v) => { applyLanguage(v); persist(); requestMenuRebuild(); });
+refs.optMaterialYou.addEventListener("change", () => {
+  settings.materialYou = refs.optMaterialYou.checked;
+  themeManager.apply(settings);
+  syncColorUI();
+  persist();
+});
+refs.optSystemFont.addEventListener("change", () => {
+  settings.systemFont = refs.optSystemFont.checked;
+  themeManager.apply(settings);
+  persist();
+});
 bindSeg(refs.defaultFormatSeg, (v) => { settings.defaultFormat = v; persist(); });
 bindSeg(refs.historyLimitSeg, async (v) => {
   settings.historyLimit = Number(v);
@@ -604,14 +662,18 @@ refs.defaultQualitySlider.addEventListener("change", () => { settings.defaultQua
 
 refs.optShowHistory.addEventListener("change", () => {
   settings.showHistory = refs.optShowHistory.checked;
-  refs.historyCard.classList.toggle("hidden", !settings.showHistory);
+  setOpen(refs.historyReveal, settings.showHistory);
+  setOpen(refs.historyLimitReveal, settings.showHistory);
   persist();
 });
-[["menuOriginal", true], ["menuPng", true], ["menuJpeg", true], ["menuWebp", true], ["optAskFilename", false, "askFilename"], ["optShowNotification", false, "showNotification"]].forEach(([ref, rebuild, key]) => {
-  refs[ref].addEventListener("change", () => {
-    settings[key || ref] = refs[ref].checked;
+refs.optAskFilename.addEventListener("change", () => { settings.askFilename = refs.optAskFilename.checked; persist(); });
+refs.optShowNotification.addEventListener("change", () => { settings.showNotification = refs.optShowNotification.checked; persist(); });
+["menuOriginal", "menuPng", "menuJpeg", "menuWebp"].forEach((k) => {
+  refs[k].addEventListener("click", () => {
+    settings[k] = !settings[k];
+    setChip(refs[k], settings[k]);
     persist();
-    if (rebuild) requestMenuRebuild();
+    requestMenuRebuild();
   });
 });
 
@@ -627,8 +689,8 @@ refs.importSettingsFile.addEventListener("change", async (e) => {
   try {
     if (file.size > 5 * 1024 * 1024) throw new Error("too big");
     settings = await store.importAll(JSON.parse(await file.text()));
-    i18n.setLang(settings.language);
-    themeManager.apply(settings.theme, settings.color);
+    i18n.setLang(resolveLanguage(settings.language));
+    themeManager.apply(settings);
     applySettingsToUI();
     historyCache = await store.loadHistory();
     renderQueue();
@@ -641,13 +703,12 @@ refs.importSettingsFile.addEventListener("change", async (e) => {
 });
 refs.resetBtn.addEventListener("click", armDestructive(refs.resetBtn, refs.resetLabel, "resetDefault", async () => {
   settings = await store.resetSettings();
-  await store.clearHistory();
-  i18n.setLang(settings.language);
-  themeManager.apply(settings.theme, settings.color);
+  i18n.setLang(resolveLanguage(settings.language));
+  themeManager.apply(settings);
   applySettingsToUI();
-  historyCache = [];
+  renderQueue();
+  historyCache = (await store.loadHistory()).slice(0, settings.historyLimit);
   renderHistory();
-  resetQueue();
   requestMenuRebuild();
   showToast("toastReset");
 }));
@@ -655,9 +716,9 @@ refs.resetBtn.addEventListener("click", armDestructive(refs.resetBtn, refs.reset
 /* ============ Init ============ */
 (async function init() {
   settings = await store.loadSettings();
-  themeManager.apply(settings.theme, settings.color);
-  themeManager.watchSystemChanges();
-  i18n.setLang(settings.language);
+  i18n.setLang(resolveLanguage(settings.language));
+  themeManager.apply(settings);
+  themeManager.watch();
   refs.versionLabel.textContent = APP_VERSION;
   refs["view-settings"].inert = true;
   renderSwatches();
@@ -665,13 +726,21 @@ refs.resetBtn.addEventListener("click", armDestructive(refs.resetBtn, refs.reset
   renderQueue();
   historyCache = await store.loadHistory();
   renderHistory();
-  persist(); // saves the auto-detected language on first run
+  persist(); // saves the migrated / auto-detected defaults on first run
 
   // Keep history live when background.js finishes a right-click save while the popup is open.
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && changes[HISTORY_KEY]) {
-      historyCache = changes[HISTORY_KEY].newValue || [];
+      historyCache = (changes[HISTORY_KEY].newValue || []).slice(0, settings.historyLimit);
       renderHistory();
     }
   });
+
+  // Reveal only when the font is ready, so nothing swaps or jumps after the first paint.
+  try { await Promise.race([document.fonts.load('500 14px "Google Sans Flex"'), new Promise((r) => setTimeout(r, 400))]); } catch (_) {}
+  document.documentElement.classList.add("ready");
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.documentElement.classList.remove("no-anim");
+    started = true;
+  }));
 })();

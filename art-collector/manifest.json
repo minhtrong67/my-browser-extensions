@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Art Collector – Bulk Image Downloader",
+  "short_name": "Art Collector",
+  "version": "4.0.0",
+  "description": "Scan any page, pick the images you like and save them all in one go. Hide logos, filter by format, convert to JPG.",
+  "permissions": [
+    "contextMenus",
+    "downloads",
+    "storage",
+    "activeTab",
+    "scripting",
+    "notifications"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Art Collector",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_page": "options.html",
+  "minimum_chrome_version": "120"
+}

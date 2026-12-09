@@ -1,0 +1,285 @@
+/* popup.css — popup layout, image tiles and the action bar. Tokens: tokens.css. */
+
+html, body { width: 420px; height: 600px; overflow: hidden; }
+body { position: relative; display: flex; flex-direction: column; }
+
+/* ── Top app bar ──────────────────────────────────────── */
+
+.appbar { display: flex; align-items: center; gap: 4px; height: 68px; padding: 12px 8px 4px 16px; flex: none; }
+.app-logo { width: 44px; height: 44px; margin-right: 8px; flex: none; animation: popIn var(--spatial-slow) both; }
+.titles { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.app-name { line-height: 26px; }
+
+/* ── Search + view switch ─────────────────────────────── */
+
+.toolbar { display: flex; align-items: center; gap: 8px; padding: 8px 16px; flex: none; animation: fadeUp var(--fx-slow) both; }
+.search {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px 0 16px;
+  border-radius: var(--shape-full);
+  background: var(--md-surface-container-high);
+  transition: background-color var(--fx), box-shadow var(--fx);
+}
+.search:focus-within { background: var(--md-surface-container-highest); box-shadow: inset 0 0 0 2px var(--md-primary); }
+.search-icon { color: var(--md-on-surface-variant); }
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: .5px;
+}
+.search input::placeholder { color: var(--md-on-surface-variant); }
+.search-clear:not([hidden]) { animation: popSmall var(--spatial-fast) backwards; }
+.view-seg > button { height: 48px; min-width: 52px; padding: 0; }
+
+/* ── Filter chips ─────────────────────────────────────── */
+
+.filter-row { display: flex; gap: 8px; padding: 0 16px 8px; overflow-x: auto; scrollbar-width: none; flex: none; }
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-row .chip { animation: fadeUp var(--fx-slow) backwards; animation-delay: calc(var(--i, 0) * 30ms); }
+
+/* ── Scrollable content ───────────────────────────────── */
+
+.content { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 24px; overscroll-behavior: contain; }
+
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rows { display: flex; flex-direction: column; gap: 2px; }
+
+.status {
+  height: 100%;
+  min-height: 330px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.status .loader { width: 64px; height: 64px; }
+.empty { height: 100%; min-height: 330px; }
+
+/* Checkerboard behind thumbnails so transparent PNG / SVG stay readable. */
+.checker {
+  background-color: var(--md-surface-container-highest);
+  background-image: conic-gradient(color-mix(in srgb, var(--md-on-surface) 6%, transparent) 25%, transparent 0 50%,
+                                   color-mix(in srgb, var(--md-on-surface) 6%, transparent) 0 75%, transparent 0);
+  background-size: 14px 14px;
+}
+
+/* Staggered entrance after a scan, filter change or toggle. */
+.enter > * { animation: itemIn var(--spatial) backwards; animation-delay: calc(var(--i, 0) * 24ms); }
+@keyframes itemIn { from { opacity: 0; transform: translateY(14px) scale(.9); } }
+@keyframes popSmall { from { opacity: 0; transform: scale(.4); } }
+
+/* Grid ↔ list cross-fade (View Transitions API). */
+#imageList { view-transition-name: list; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(list) { animation: fadeOut var(--dur-fx-fast) var(--ease-fx) both; }
+::view-transition-new(list) { animation: itemIn var(--spatial) both; }
+@keyframes fadeOut { to { opacity: 0; transform: scale(.97); } }
+
+/* ── Tile (grid view) ─────────────────────────────────── */
+
+.tile {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--shape-li);
+  background: var(--md-surface-container-high);
+  cursor: pointer;
+  user-select: none;
+  transition: border-radius var(--spatial), background-color var(--fx), transform var(--spatial-fast);
+}
+.tile:active { transform: scale(.95); }
+.tile:focus-visible { outline-offset: 3px; }
+.tile .media {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  transition: inset var(--spatial), border-radius var(--spatial);
+}
+.tile .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Selected: the tile morphs rounder and the image shrinks inside a tonal frame. */
+.tile[aria-checked="true"] { background: var(--md-primary-container); border-radius: var(--shape-xl); }
+.tile[aria-checked="true"] .media { inset: 10px; border-radius: var(--shape-m); }
+
+.tile .check {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 3;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--md-on-surface-variant);
+  background: color-mix(in srgb, var(--md-surface) 72%, transparent);
+  color: transparent;
+  transform: scale(0);
+  transition: transform var(--spatial-fast), background-color var(--fx), border-color var(--fx), color var(--fx);
+}
+.tile .check .i { width: 16px; height: 16px; stroke-width: 3; }
+.tile:hover .check, .tile:focus-visible .check { transform: scale(1); }
+.tile[aria-checked="true"] .check {
+  transform: scale(1);
+  background: var(--md-primary);
+  border-color: var(--md-primary);
+  color: var(--md-on-primary);
+}
+
+.meta {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  z-index: 2;
+  max-width: calc(100% - 12px);
+  height: 20px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border-radius: var(--shape-full);
+  background: color-mix(in srgb, var(--md-surface) 82%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--md-on-surface);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: .3px;
+}
+.meta b { font-weight: 700; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--shape-full);
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: .4px;
+}
+.badge.plain { background: var(--md-surface-container-highest); color: var(--md-on-surface-variant); }
+.tile .badge-logo { position: absolute; top: 6px; right: 6px; z-index: 2; }
+
+.dl {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  box-shadow: var(--elev-1);
+  opacity: 0;
+  transform: scale(.6);
+  transition: opacity var(--fx), transform var(--spatial-fast), border-radius var(--spatial-fast), background-color var(--fx);
+}
+.tile:hover .dl, .tile:focus-visible .dl, .dl.busy, .dl.done { opacity: 1; transform: none; }
+.dl:active { transform: scale(.88); border-radius: var(--shape-s); }
+.dl.done { background: var(--md-primary); color: var(--md-on-primary); }
+
+/* ── Row (list view) ──────────────────────────────────── */
+
+.row {
+  display: grid;
+  grid-template-columns: 20px 56px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 8px 8px 8px 16px;
+  border-radius: var(--shape-s);
+  background: var(--md-surface-container);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--fx), border-radius var(--spatial), transform var(--spatial-fast);
+}
+.row:first-child { border-top-left-radius: var(--shape-xl); border-top-right-radius: var(--shape-xl); }
+.row:last-child { border-bottom-left-radius: var(--shape-xl); border-bottom-right-radius: var(--shape-xl); }
+.row:hover { background: var(--md-surface-container-high); }
+.row:active { transform: scale(.985); }
+.row:focus-visible { outline-offset: -3px; }
+.row[aria-checked="true"] { background: var(--md-secondary-container); border-radius: var(--shape-xl); }
+.row .thumb { position: relative; width: 56px; height: 56px; border-radius: var(--shape-m); overflow: hidden; }
+.row .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.row .info { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.row .name { font-size: 14px; line-height: 20px; font-weight: 550; }
+.row .meta-line { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--md-on-surface-variant); }
+.row[aria-checked="true"] .badge.plain { background: color-mix(in srgb, var(--md-on-secondary-container) 12%, transparent); color: var(--md-on-secondary-container); }
+.row .dl {
+  position: static;
+  width: 40px;
+  height: 40px;
+  opacity: 1;
+  transform: none;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  box-shadow: none;
+}
+.row .dl:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.row .dl:active { transform: scale(.9); }
+.row .dl.done { background: transparent; color: var(--md-primary); }
+
+/* ── Action bar ───────────────────────────────────────── */
+
+.bar {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 16px 16px 12px;
+  border-radius: var(--shape-xl) var(--shape-xl) 0 0;
+  background: var(--md-surface-container);
+  animation: barIn var(--spatial) backwards;
+}
+@keyframes barIn { from { transform: translateY(100%); } }
+.selection-text { flex: 1; min-width: 0; padding-left: 6px; }
+#btnSave { min-width: 132px; }
+#btnClear:not([hidden]), #btnCancel:not([hidden]) { animation: popSmall var(--spatial-fast) backwards; }
+
+/* Wavy linear progress (M3 Expressive) — straight track, wavy active part. */
+.progress { position: absolute; left: 28px; right: 28px; top: 3px; height: 10px; }
+.progress::before {
+  content: "";
+  position: absolute;
+  inset: 3px 0;
+  border-radius: 2px;
+  background: var(--md-secondary-container);
+}
+.progress-fill {
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10' viewBox='0 0 20 10'%3E%3Cpath d='M0 5Q5 -1 10 5T20 5' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E");
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 10px;
+  background: var(--md-primary);
+  -webkit-mask: var(--wave) repeat-x 0 0 / 20px 10px;
+  mask: var(--wave) repeat-x 0 0 / 20px 10px;
+  animation: wave .8s linear infinite;
+  transition: width var(--dur-fx-slow) var(--ease-fx-slow);
+}
+@keyframes wave { to { -webkit-mask-position: 20px 0; mask-position: 20px 0; } }
+
+/* Floating elements sit above the action bar. */
+#btnTop { right: 16px; bottom: 96px; }
+.snackbar { bottom: 96px; }

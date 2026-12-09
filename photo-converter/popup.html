@@ -1,218 +1,261 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-anim">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Photo Converter</title>
+<script src="js/boot.js"></script>
+<link rel="stylesheet" href="css/fonts.css" />
+<link rel="stylesheet" href="css/tokens.css" />
 <link rel="stylesheet" href="css/popup.css" />
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
-<symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol>
-<symbol id="i-image-up" viewBox="0 0 24 24"><path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21" /> <path d="m14 19.5 3-3 3 3" /> <path d="M17 22v-5.5" /> <circle cx="9" cy="9" r="2" /></symbol>
-<symbol id="i-clipboard-paste" viewBox="0 0 24 24"><path d="M11 14h10" /> <path d="M16 4h2a2 2 0 0 1 2 2v1.344" /> <path d="m17 18 4-4-4-4" /> <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 1.793-1.113" /> <rect x="8" y="2" width="8" height="4" rx="1" /></symbol>
-<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /> <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol>
-<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
-<symbol id="i-lock-open" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 9.9-1" /></symbol>
-<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol>
-<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol>
-<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol>
-<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol>
-<symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
-<symbol id="i-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2" /> <path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715" /> <path d="M16 12a4 4 0 0 0-4-4" /> <path d="m19 5-1.256 1.256" /> <path d="M20 12h2" /></symbol>
-<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
-<symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" /></symbol>
-<symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6" /> <path d="m4 14 6-6 2-3" /> <path d="M2 5h12" /> <path d="M7 2h1" /> <path d="m22 22-5-10-5 10" /> <path d="M14 18h6" /></symbol>
-<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></symbol>
-<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
-<symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>
-<symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></symbol>
-<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol>
-<symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
-<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+<symbol id="i-settings" viewBox="0 -960 960 960"><path d="M421-80q-14 0-25-9t-13-23l-15-94q-19-7-40-19t-37-25l-86 40q-14 6-28 1.5T155-226L97-330q-8-13-4.5-27t15.5-23l80-59q-2-9-2.5-20.5T185-480q0-9 .5-20.5T188-521l-80-59q-12-9-15.5-23t4.5-27l58-104q8-13 22-17.5t28 1.5l86 40q16-13 37-25t40-18l15-95q2-14 13-23t25-9h118q14 0 25 9t13 23l15 94q19 7 40.5 18.5T669-710l86-40q14-6 27.5-1.5T804-734l59 104q8 13 4.5 27.5T852-580l-80 57q2 10 2.5 21.5t.5 21.5q0 10-.5 21t-2.5 21l80 58q12 8 15.5 22.5T863-330l-58 104q-8 13-22 17.5t-28-1.5l-86-40q-16 13-36.5 25.5T592-206l-15 94q-2 14-13 23t-25 9H421Zm15-60h88l14-112q33-8 62.5-25t53.5-41l106 46 40-72-94-69q4-17 6.5-33.5T715-480q0-17-2-33.5t-7-33.5l94-69-40-72-106 46q-23-26-52-43.5T538-708l-14-112h-88l-14 112q-34 7-63.5 24T306-642l-106-46-40 72 94 69q-4 17-6.5 33.5T245-480q0 17 2.5 33.5T254-413l-94 69 40 72 106-46q24 24 53.5 41t62.5 25l14 112Zm44-210q54 0 92-38t38-92q0-54-38-92t-92-38q-54 0-92 38t-38 92q0 54 38 92t92 38Zm0-130Z"/></symbol>
+<symbol id="i-image" viewBox="0 -960 960 960"><path d="M480-480ZM180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h335q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H180v600h600v-335q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v335q0 24-18 42t-42 18H180Zm60-162h480L576-474 449-307l-94-124-115 149Zm453-410h-58q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h58v-58q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v58h57q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-57v57q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-57Z"/></symbol>
+<symbol id="i-paste" viewBox="0 -960 960 960"><path d="M180-120q-26 0-43-17t-17-43v-600q0-26 17-43t43-17h202q7-35 34.5-57.5T480-920q36 0 63.5 22.5T578-840h202q26 0 43 17t17 43v600q0 26-17 43t-43 17H180Zm0-60h600v-600h-60v60q0 12.75-8.62 21.37Q702.75-690 690-690H270q-12.75 0-21.37-8.63Q240-707.25 240-720v-60h-60v600Zm328.5-611.5Q520-803 520-820t-11.5-28.5Q497-860 480-860t-28.5 11.5Q440-837 440-820t11.5 28.5Q463-780 480-780t28.5-11.5Z"/></symbol>
+<symbol id="i-link" viewBox="0 -960 960 960"><path d="M280-280q-83 0-141.5-58.5T80-480q0-83 58.5-141.5T280-680h140q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H280q-58.33 0-99.17 40.76-40.83 40.77-40.83 99Q140-422 180.83-381q40.84 41 99.17 41h140q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H280Zm75-170q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h250q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H355Zm185 170q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h140q58.33 0 99.17-40.76 40.83-40.77 40.83-99Q820-538 779.17-579q-40.84-41-99.17-41H540q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h140q83 0 141.5 58.5T880-480q0 83-58.5 141.5T680-280H540Z"/></symbol>
+<symbol id="i-lock" viewBox="0 -960 960 960"><path d="M220-80q-24.75 0-42.37-17.63Q160-115.25 160-140v-434q0-24.75 17.63-42.38Q195.25-634 220-634h70v-96q0-78.85 55.61-134.42Q401.21-920 480.11-920q78.89 0 134.39 55.58Q670-808.85 670-730v96h70q24.75 0 42.38 17.62Q800-598.75 800-574v434q0 24.75-17.62 42.37Q764.75-80 740-80H220Zm0-60h520v-434H220v434Zm314.5-162.03Q557-324.06 557-355q0-30-22.67-54.5t-54.5-24.5q-31.83 0-54.33 24.5t-22.5 55q0 30.5 22.67 52.5t54.5 22q31.83 0 54.33-22.03ZM350-634h260v-96q0-54.17-37.88-92.08-37.88-37.92-92-37.92T388-822.08q-38 37.91-38 92.08v96ZM220-140v-434 434Z"/></symbol>
+<symbol id="i-unlock" viewBox="0 -960 960 960"><path d="M220-80q-24.75 0-42.37-17.63Q160-115.25 160-140v-434q0-24.75 17.63-42.38Q195.25-634 220-634h390v-96q0-54.17-37.92-92.08Q534.17-860 480-860q-47.6 0-83.3 30-35.7 30-44.7 75-2 11-11 18t-20.72 7Q307-730 299-740q-8-10-6-23 11-67 63.5-112T480-920q78.85 0 134.42 55.58Q670-808.85 670-730v96h70q24.75 0 42.38 17.62Q800-598.75 800-574v434q0 24.75-17.62 42.37Q764.75-80 740-80H220Zm0-60h520v-434H220v434Zm314.5-162.03Q557-324.06 557-355q0-30-22.67-54.5t-54.5-24.5q-31.83 0-54.33 24.5t-22.5 55q0 30.5 22.67 52.5t54.5 22q31.83 0 54.33-22.03ZM220-140v-434 434Z"/></symbol>
+<symbol id="i-download" viewBox="0 -960 960 960"><path d="M469-327q-5-2-10-7L308-485q-9-9.27-8.5-21.64.5-12.36 9.11-21.36 9.39-9 21.89-9t21.5 9l98 99v-341q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v341l99-99q8.8-9 20.9-8.5 12.1.5 21.49 9.5 8.61 9 8.61 21.5t-9 21.5L501-334q-5 5-10.13 7-5.14 2-11 2-5.87 0-10.87-2ZM220-160q-24 0-42-18t-18-42v-113q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v113h520v-113q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v113q0 24-18 42t-42 18H220Z"/></symbol>
+<symbol id="i-upload" viewBox="0 -960 960 960"><path d="M220-160q-24 0-42-18t-18-42v-113q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v113h520v-113q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v113q0 24-18 42t-42 18H220Zm230-524-99 99q-8.8 9-20.9 8.5-12.1-.5-21.49-9.5-8.61-9-8.61-21.5t9-21.5l150-150q5-5 10.13-7 5.14-2 11-2 5.87 0 10.87 2 5 2 10 7l151 151q9 9 9 21t-8.61 21q-9.39 9-21.89 9t-21.5-9l-99-98v341q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-341Z"/></symbol>
+<symbol id="i-history" viewBox="0 -960 960 960"><path d="M477-120q-142 0-243.5-95.5T121-451q-1-12 7.5-21t21.5-9q12 0 20.5 8.5T181-451q11 115 95 193t201 78q127 0 215-89t88-216q0-124-89-209.5T477-780q-68 0-127.5 31T246-667h75q13 0 21.5 8.5T351-637q0 13-8.5 21.5T321-607H172q-13 0-21.5-8.5T142-637v-148q0-13 8.5-21.5T172-815q13 0 21.5 8.5T202-785v76q52-61 123.5-96T477-840q75 0 141 28t115.5 76.5Q783-687 811.5-622T840-482q0 75-28.5 141t-78 115Q684-177 618-148.5T477-120Zm34-374 115 113q9 9 9 21.5t-9 21.5q-9 9-21 9t-21-9L460-460q-5-5-7-10.5t-2-11.5v-171q0-13 8.5-21.5T481-683q13 0 21.5 8.5T511-653v159Z"/></symbol>
+<symbol id="i-back" viewBox="0 -960 960 960"><path d="m274-450 227 227q9 9 9 21t-9 21q-9 9-21 9t-21-9L181-459q-5-5-7-10t-2-11q0-6 2-11t7-10l278-278q9-9 21-9t21 9q9 9 9 21t-9 21L274-510h496q13 0 21.5 8.5T800-480q0 13-8.5 21.5T770-450H274Z"/></symbol>
+<symbol id="i-palette" viewBox="0 -960 960 960"><path d="M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-85 32-158t87.5-127q55.5-54 130-84.5T489-880q79 0 150 26.5T763.5-780q53.5 47 85 111.5T880-527q0 108-63 170.5T650-294h-75q-18 0-31 14t-13 31q0 27 14.5 46t14.5 44q0 38-21 58.5T480-80Zm0-400Zm-198 11q15-15 15-35t-15-35q-15-15-35-15t-35 15q-15 15-15 35t15 35q15 15 35 15t35-15Zm126-170q15-15 15-35t-15-35q-15-15-35-15t-35 15q-15 15-15 35t15 35q15 15 35 15t35-15Zm214 0q15-15 15-35t-15-35q-15-15-35-15t-35 15q-15 15-15 35t15 35q15 15 35 15t35-15Zm131 170q15-15 15-35t-15-35q-15-15-35-15t-35 15q-15 15-15 35t15 35q15 15 35 15t35-15ZM480-140q11 0 15.5-4.5T500-159q0-14-14.5-26T471-238q0-46 30-81t76-35h73q76 0 123-44.5T820-527q0-132-100-212.5T489-820q-146 0-247.5 98.5T140-480q0 141 99.5 240.5T480-140Z"/></symbol>
+<symbol id="i-sun" viewBox="0 -960 960 960"><path d="M579-380.76q41-40.77 41-99Q620-538 579.24-579q-40.77-41-99-41Q422-620 381-579.24q-41 40.77-41 99Q340-422 380.76-381q40.77 41 99 41Q538-340 579-380.76ZM338.5-338.5Q280-397 280-480t58.5-141.5Q397-680 480-680t141.5 58.5Q680-563 680-480t-58.5 141.5Q563-280 480-280t-141.5-58.5ZM70-450q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32Q57.25-510 70-510h100q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H70Zm720 0q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h100q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H790ZM458.5-768.63Q450-777.25 450-790v-100q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v100q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Zm0 720Q450-57.25 450-70v-100q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v100q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63ZM240-678l-57-56q-9-9-8.63-21.6.37-12.61 8.53-21.5 8.89-8.9 21.5-8.9 12.6 0 21.6 9l56 57q8 9 8 21t-8 20.5q-8 8.5-20.5 8.5t-21.5-8Zm494 495-56-57q-8-9-8-21.38 0-12.37 8.5-20.62 8.5-9 20.5-9t21 9l57 56q9 9 8.63 21.6-.37 12.61-8.53 21.5-8.89 8.9-21.5 8.9-12.6 0-21.6-9Zm-56-495q-9-9-9-21t9-21l56-57q9-9 21.6-8.63 12.61.37 21.5 8.53 8.9 8.89 8.9 21.5 0 12.6-9 21.6l-57 56q-8 8-20.36 8-12.37 0-21.64-8ZM182.9-182.9q-8.9-8.89-8.9-21.5 0-12.6 9-21.6l57-56q8.8-9 20.9-9 12.1 0 20.71 9 9.39 9 9.39 21t-9 21l-56 57q-9 9-21.6 8.63-12.61-.37-21.5-8.53ZM480-480Z"/></symbol>
+<symbol id="i-moon" viewBox="0 -960 960 960"><path d="M480-120q-150 0-255-105T120-480q0-135 79.5-229T408-830q20-5 34-1t22 15q8 10 7.5 25t-8.5 35q-9 23-14 47t-5 49q0 90 63 153t153 63q25 0 48.5-4.5T754-461q22-8 38-7t26 9q10 8 13 23t-2 36q-27 121-121 200.5T480-120Zm0-60q109 0 190-67.5T771-406q-25 11-53.5 16.5T660-384q-115 0-195.5-80.5T384-660q0-24 5-51.5t18-62.5q-98 27-162.5 109.5T180-480q0 125 87.5 212.5T480-180Zm-4-297Z"/></symbol>
+<symbol id="i-auto" viewBox="0 -960 960 960"><path d="M402-414h159l32 93q2 8 8.54 12 6.54 4 14.38 4 13.08 0 20.58-10.9 7.5-10.89 2.5-23.1L510-682q-2.24-7.11-8.2-11.05-5.97-3.95-12.68-3.95h-16.41q-6.71 0-12.6 3.95-5.9 3.94-8.11 11.05L323-339q-5 11.9 2 22.95Q332-305 345.54-305q8.46 0 15.54-4.95 7.09-4.95 9.92-13.05l31-91Zm15-48 61.29-163H483l62 163H417Zm-70.84 302H220q-24.75 0-42.37-17.63Q160-195.25 160-220v-125.59L68-438q-9-9-13-19.81-4-10.82-4-22Q51-491 55-502q4-11 13-20l92-92.41V-740q0-24.75 17.63-42.38Q195.25-800 220-800h125.59L438-892q9-9 20.5-13t22.7-4q11.19 0 22.02 4.7 10.82 4.69 19.78 13.3l91 91h126q24.75 0 42.38 17.62Q800-764.75 800-740v125.59L892-522q9 9 13 19.81 4 10.82 4 22 0 11.19-4 22.19-4 11-13 20l-92 92.41V-220q0 24.75-17.62 42.37Q764.75-160 740-160H614l-91 90q-8.96 8.13-19.78 12.57Q492.39-53 481.2-53q-11.2 0-22.16-4.43Q448.07-61.87 439-70l-92.84-90ZM370-220l111 107 107.92-107H740v-151l109-109-109-109v-151H589L481-849 371-740H220v151L111-480l109 109v151h150Zm110-261Z"/></symbol>
+<symbol id="i-translate" viewBox="0 -960 960 960"><path d="m584-197-38 98q-3 8-10.5 13.5T519-80q-16 0-25-13t-3-28l160-415q4-11 13.5-17.5T685-560h29q11 0 20.5 6.5T748-536l160 415q6 15-3 28t-25 13q-10 0-17.5-5.5T852-100l-38-97H584ZM363-401 183-222q-9 8-21 8.5t-21-8.5q-9-9-9-21t9-21l180-180q-51-53-85.5-107.5T183-660h65q16 43 43.5 85t72.5 88q46-48 85-117.5T505-740H70q-13 0-21.5-8.5T40-770q0-13 8.5-21.5T70-800h260v-50q0-13 8.5-21.5T360-880q13 0 21.5 8.5T390-850v50h260q13 0 21.5 8.5T680-770q0 13-8.5 21.5T650-740h-83q-17 78-61.5 159.5T406-443l102 104-24 63-121-125Zm242 149h188l-94-248-94 248Z"/></symbol>
+<symbol id="i-close" viewBox="0 -960 960 960"><path d="M480-438 270-228q-9 9-21 9t-21-9q-9-9-9-21t9-21l210-210-210-210q-9-9-9-21t9-21q9-9 21-9t21 9l210 210 210-210q9-9 21-9t21 9q9 9 9 21t-9 21L522-480l210 210q9 9 9 21t-9 21q-9 9-21 9t-21-9L480-438Z"/></symbol>
+<symbol id="i-check" viewBox="0 -960 960 960"><path d="m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z"/></symbol>
+<symbol id="i-user" viewBox="0 -960 960 960"><path d="M372-523q-42-42-42-108t42-108q42-42 108-42t108 42q42 42 42 108t-42 108q-42 42-108 42t-108-42ZM160-220v-34q0-38 19-65t49-41q67-30 128.5-45T480-420q62 0 123 15.5T731-360q31 14 50 41t19 65v34q0 25-17.5 42.5T740-160H220q-25 0-42.5-17.5T160-220Zm60 0h520v-34q0-16-9.5-30.5T707-306q-64-31-117-42.5T480-360q-57 0-111 11.5T252-306q-14 7-23 21.5t-9 30.5v34Zm324.5-346.5Q570-592 570-631t-25.5-64.5Q519-721 480-721t-64.5 25.5Q390-670 390-631t25.5 64.5Q441-541 480-541t64.5-25.5ZM480-631Zm0 411Z"/></symbol>
+<symbol id="i-ai" viewBox="0 -960 960 960"><path d="m446-418 2 30q.74 6.22 4.78 10.11 4.05 3.89 9.94 3.89h32.39q5.89 0 10.02-3.89 4.12-3.89 4.87-10.11l2-30q12-2 22.47-8.46Q544.94-432.92 553-441l30 10q5 2 10 0t7.8-6.85l15.4-26.3q2.8-4.85 2.3-9.85t-5.19-9.17L593-499q5-14 5-29t-5-29l20.31-15.83Q618-577 618.5-582t-2.3-9.85l-15.4-26.3Q598-623 593-625t-10 0l-30 10q-8.33-7.69-19.17-13.85Q523-635 512-638l-2-30q-.74-6.22-4.78-10.11-4.05-3.89-9.94-3.89h-32.39q-5.89 0-10.01 3.89-4.13 3.89-4.88 10.11l-2 30q-11 3-21.83 9.15Q413.33-622.69 405-615l-30-10q-5-2-10 0t-7.8 6.85l-15.4 26.3Q339-587 339.5-582t5.19 9.17L365-557q-5 14-5 29t5 29l-20.31 15.83Q340-479 339.5-474t2.3 9.85l15.4 26.3Q360-433 365-431t10 0l30-10q8.06 8.08 18.53 14.54Q434-420 446-418Zm-16.5-60.38q-20.5-20.38-20.5-49.5t20.38-49.62q20.38-20.5 49.5-20.5t49.62 20.38q20.5 20.38 20.5 49.5t-20.38 49.62q-20.38 20.5-49.5 20.5t-49.62-20.38ZM240-252q-57-52-88.5-121.5T120-520q0-150 105-255t255-105q125 0 221.5 73.5T827-615l55 218q4 14-5 25.5T853-360h-93v140q0 24.75-17.62 42.37Q724.75-160 700-160H600v50q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Q540-97.25 540-110v-80q0-12.75 8.63-21.38Q557.25-220 570-220h130v-170q0-12.75 8.63-21.38Q717.25-420 730-420h84l-45-180q-24-97-105-158.5T480-820q-125 0-212.5 86.5T180-522.46q0 64.42 26.32 122.39Q232.65-342.09 281-297l19 18v169q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Q240-97.25 240-110v-142Zm257-198Z"/></symbol>
+<symbol id="i-reset" viewBox="0 -960 960 960"><path d="M418-126q-111-21-184.5-109T160-439q0-71 30-134t85-107q8-6 19-5.5t19 8.5q10 10 9 23t-13 23q-42 35-65.5 85.5T220-439q0 94 58 163.5T425-186q11 2 18.5 11t7.5 20q0 14-10 22.5t-23 6.5Zm126 0q-13 2-23-6.5T511-155q0-11 7.5-20t18.5-11q90-20 147-89.5T741-439q0-109-75.5-184.5T481-699h-20l39 39q8 8 8 21t-8 21q-9 9-22 9t-21-9l-91-90q-5-5-7-10t-2-11q0-6 2-11t7-10l91-91q8-8 21-8t22 8q8 9 8 22t-8 21l-39 39h20q134 0 227 93.5T801-439q0 116-73 204T544-126Z"/></symbol>
+<symbol id="i-shield" viewBox="0 -960 960 960"><path d="M470.12-85q-4.56-1-9.12-3-139-47-220-168.5t-81-266.61V-719q0-19.26 10.88-34.66Q181.75-769.07 199-776l260-97q11-4 21-4t21 4l260 97q17.25 6.93 28.13 22.34Q800-738.26 800-719v195.89Q800-378 719-256.5T499-88q-4.56 2-9.12 3T480-84q-5.32 0-9.88-1Zm9.88-58q115-38 187.5-143.5T740-523v-196l-260-98-260 98v196q0 131 72.5 236.5T480-143Zm0-337Z"/></symbol>
+<symbol id="i-font" viewBox="0 -960 960 960"><path d="M304.5-174.58Q290-189.17 290-210v-490H130q-20.83 0-35.42-14.62Q80-729.24 80-750.12 80-771 94.58-785.5 109.17-800 130-800h420q20.83 0 35.42 14.62Q600-770.76 600-749.88q0 20.88-14.58 35.38Q570.83-700 550-700H390v490q0 20.83-14.62 35.42Q360.76-160 339.88-160q-20.88 0-35.38-14.58Zm360 0Q650-189.17 650-210v-290h-80q-20.83 0-35.42-14.62Q520-529.24 520-550.12q0-20.88 14.58-35.38Q549.17-600 570-600h260q20.83 0 35.42 14.62Q880-570.76 880-549.88q0 20.88-14.58 35.38Q850.83-500 830-500h-80v290q0 20.83-14.62 35.42Q720.76-160 699.88-160q-20.88 0-35.38-14.58Z"/></symbol>
+<symbol id="i-resize" viewBox="0 -960 960 960"><path d="M708-334H607q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5h131q12.75 0 21.38-8.63Q768-291.25 768-304v-134q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v104ZM253-626h101q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H223q-12.75 0-21.37 8.62Q193-668.75 193-656v134q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-104ZM140-160q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H140Zm0-60h680v-520H140v520Zm0 0v-520 520Z"/></symbol>
+<symbol id="i-tune" viewBox="0 -960 960 960"><path d="M435.5-128.63Q427-137.25 427-150v-165q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v53h323q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H487v52q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63ZM150-202q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h187q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Zm165.5-174.63Q307-385.25 307-398v-52H150q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h157v-54q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v166q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63ZM457-450q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h353q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H457Zm144.5-173.63Q593-632.25 593-645v-165q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v52h157q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H653v53q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63ZM150-698q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h353q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Z"/></symbol>
+<symbol id="i-convert" viewBox="0 -960 960 960"><path d="M220-478q0 20 2.5 39t7.5 36q3 12-1.5 24T213-362q-11 5-22.5 0T175-378q-8-25-11.5-49.5T160-478q0-131 94.5-225.5T480-798h43l-61-61q-8-8-8-19t8-19q8-8 19.5-8t19.5 8l109 108q9 9 9 21t-9 21L502-639q-8 8-20 8t-20-8q-8-8-8-20t8-20l59-59h-41q-107 0-183.5 76.5T220-478Zm520-1q0-20-2.5-39t-7.5-37q-4-12 .5-24t15.5-17q11-5 22 0t15 16q9 25 13 50t4 51q0 131-94.5 225.5T480-159h-45l61 61q8 8 8 19t-8 19q-8 8-19.5 8T457-60L348-168q-9-9-9-21t9-21l109-109q8-8 19.5-8t19.5 8q8 8 8 19.5t-8 19.5l-61 61h45q107 0 183.5-76.5T740-479Z"/></symbol>
+<symbol id="i-code" viewBox="0 -960 960 960"><path d="m166-482 176 176q9 9 8.5 21t-9.5 21q-9 9-21.5 9t-21.5-9L101-461q-5-5-7-10t-2-11q0-6 2-11t7-10l200-200q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L166-482Zm628 0L618-658q-9-9-8.5-21t9.5-21q9-9 21.5-9t21.5 9l197 197q5 5 7 10t2 11q0 6-2 11t-7 10L659-261q-9 9-21 8.5t-21-9.5q-9-9-9-21.5t9-21.5l177-177Z"/></symbol>
+
 </svg>
+
 <div class="app" id="app">
 
-  <!-- ===== Converter view ===== -->
+  <!-- ===== Converter ===== -->
   <section class="view is-active" id="view-converter" aria-label="Converter">
     <header class="app-bar">
-      <img src="icons/icon48.png" alt="" class="brand-icon" width="32" height="32" />
-      <div class="brand-text">
+      <img src="icons/icon48.png" alt="" class="logo" width="36" height="36" />
+      <div class="titles">
         <h1 data-i18n="appName">Photo Converter</h1>
-        <p data-i18n="tagline">Image format converter</p>
+        <p data-i18n="tagline">Image converter</p>
       </div>
-      <button class="icon-btn ripple" id="settingsBtn" data-i18n-title="settings" title="Settings">
+      <button class="icon-btn tonal ripple" id="settingsBtn" type="button" data-i18n-title="settings" title="Settings">
         <svg class="icon"><use href="#i-settings"/></svg>
       </button>
     </header>
 
     <main class="scroll" id="converterScroll">
       <div class="drop-zone ripple" id="dropZone" role="button" tabindex="0">
-        <span class="drop-badge"><svg class="icon icon-lg"><use href="#i-image-up"/></svg></span>
-        <span class="drop-title" data-i18n="dropTitle">Drop images here or click to browse</span>
-        <span class="drop-sub" data-i18n="dropSub">PNG · JPEG · WEBP · GIF · BMP · SVG</span>
-        <span class="drop-hint"><svg class="icon icon-sm"><use href="#i-clipboard-paste"/></svg><span data-i18n="pasteHint">Tip: paste a screenshot with Ctrl+V</span></span>
+        <span class="drop-badge"><svg class="icon icon-lg"><use href="#i-image"/></svg></span>
+        <span class="drop-title" data-i18n="dropTitle">Drop images or click to browse</span>
+        <span class="drop-sub" data-i18n="dropSub">PNG, JPEG, WEBP, GIF, BMP, SVG</span>
+        <span class="drop-hint"><svg class="icon icon-sm"><use href="#i-paste"/></svg><span data-i18n="pasteHint">Or paste with Ctrl+V</span></span>
         <input type="file" id="fileInput" accept="image/*" multiple hidden />
       </div>
 
       <div class="url-row">
         <div class="field grow">
           <input type="url" id="urlInput" placeholder=" " autocomplete="off" spellcheck="false" />
-          <label for="urlInput" data-i18n="urlLabel">Image URL</label>
+          <label for="urlInput" data-i18n="urlLabel">Image link</label>
         </div>
-        <button class="btn tonal ripple" id="loadUrlBtn"><svg class="icon"><use href="#i-link"/></svg><span data-i18n="load">Load</span></button>
+        <button class="btn tonal ripple" id="loadUrlBtn" type="button"><svg class="icon"><use href="#i-link"/></svg><span data-i18n="load">Load</span></button>
       </div>
 
-      <section class="card hidden" id="queueCard">
-        <div class="card-head">
-          <h2 id="queueCount">1 image</h2>
-          <button class="btn text ripple" id="clearQueueBtn" data-i18n="clearAll">Clear all</button>
-        </div>
-        <ul class="queue-list" id="queueList"></ul>
-      </section>
-
-      <section class="card hidden" id="optionsCard">
-        <div class="group">
-          <span class="group-label" data-i18n="format">Output format</span>
-          <div class="segmented" id="formatSeg" role="radiogroup">
-            <button class="seg ripple" role="radio" data-value="png">PNG</button>
-            <button class="seg ripple" role="radio" data-value="jpeg">JPEG</button>
-            <button class="seg ripple" role="radio" data-value="webp">WEBP</button>
+      <div class="reveal is-collapsed" id="queueReveal"><div class="reveal-in">
+        <section class="card" id="queueCard">
+          <div class="card-head">
+            <h2 id="queueCount">1 image</h2>
+            <button class="btn text ripple" id="clearQueueBtn" type="button" data-i18n="clearAll">Clear all</button>
           </div>
-        </div>
+          <ul class="queue-list" id="queueList"></ul>
+        </section>
+      </div></div>
 
-        <div class="group collapsible" id="qualityRow"><div class="inner">
-          <div class="slider-head"><span class="group-label" data-i18n="quality">Quality</span><span class="value-chip" id="qualityValue">90%</span></div>
-          <input type="range" min="1" max="100" value="90" id="qualitySlider" class="slider" />
-        </div></div>
+      <div class="reveal is-collapsed" id="optionsReveal"><div class="reveal-in">
+        <section class="card" id="optionsCard">
+          <div class="group">
+            <span class="group-label" data-i18n="format">Format</span>
+            <div class="cbg" id="formatSeg" role="radiogroup">
+              <button class="seg" type="button" role="radio" data-value="png">PNG</button>
+              <button class="seg" type="button" role="radio" data-value="jpeg">JPEG</button>
+              <button class="seg" type="button" role="radio" data-value="webp">WEBP</button>
+            </div>
+          </div>
 
-        <div class="group" id="resizeGroup">
-          <label class="switch">
-            <input type="checkbox" id="optResize" />
-            <span class="track"><span class="thumb"></span></span>
-            <span class="switch-text" data-i18n="resize">Resize</span>
-          </label>
-          <p class="hint hidden" id="resizeBatchHint" data-i18n="resizeBatchHint">Resize is available for a single image only</p>
-          <div class="collapsible" id="resizeRow"><div class="inner resize-row">
+          <div class="reveal" id="qualityRow"><div class="reveal-in"><div class="group">
+            <div class="slider-head"><span class="group-label" data-i18n="quality">Quality</span><span class="value-chip" id="qualityValue">90%</span></div>
+            <input type="range" min="1" max="100" value="90" id="qualitySlider" class="slider" aria-labelledby="qualityValue" />
+          </div></div></div>
+
+          <div class="reveal" id="resizeSwitchRow"><div class="reveal-in">
+            <label class="row">
+              <span class="row-text"><span class="row-title" data-i18n="resize">Resize</span></span>
+              <input type="checkbox" class="switch" id="optResize" role="switch" />
+            </label>
+          </div></div>
+          <div class="reveal is-collapsed" id="hintReveal"><div class="reveal-in"><p class="hint" data-i18n="resizeBatchHint">Resize works with one image</p></div></div>
+          <div class="reveal is-collapsed" id="resizeRow"><div class="reveal-in"><div class="resize-row">
             <div class="field grow"><input type="number" id="widthInput" min="1" max="16384" placeholder=" " /><label for="widthInput" data-i18n="width">Width</label></div>
-            <button class="icon-btn toggle ripple" id="lockBtn" aria-pressed="true" data-i18n-title="lockRatio" title="Lock aspect ratio">
-              <svg class="icon icon-locked"><use href="#i-lock"/></svg><svg class="icon icon-unlocked"><use href="#i-lock-open"/></svg>
+            <button class="icon-btn toggle ripple" id="lockBtn" type="button" aria-pressed="true" data-i18n-title="lockRatio" title="Lock ratio">
+              <svg class="icon icon-locked"><use href="#i-lock"/></svg><svg class="icon icon-unlocked"><use href="#i-unlock"/></svg>
             </button>
             <div class="field grow"><input type="number" id="heightInput" min="1" max="16384" placeholder=" " /><label for="heightInput" data-i18n="height">Height</label></div>
-          </div></div>
-        </div>
+          </div></div></div>
 
-        <div class="group" id="filenameRow">
-          <div class="field"><input type="text" id="filenameInput" placeholder=" " autocomplete="off" spellcheck="false" /><label for="filenameInput" data-i18n="filename">File name</label></div>
-        </div>
+          <div class="reveal" id="filenameRow"><div class="reveal-in"><div class="group">
+            <div class="field"><input type="text" id="filenameInput" placeholder=" " autocomplete="off" spellcheck="false" /><label for="filenameInput" data-i18n="filename">File name</label></div>
+          </div></div></div>
 
-        <button class="btn filled block ripple" id="convertBtn">
-          <svg class="icon icon-idle"><use href="#i-download"/></svg><span class="spinner"></span>
-          <span id="convertLabel">Convert &amp; download</span>
-        </button>
-      </section>
+          <button class="btn filled large block ripple" id="convertBtn" type="button">
+            <svg class="icon icon-idle"><use href="#i-download"/></svg><span class="spinner"></span>
+            <span id="convertLabel">Convert</span>
+          </button>
+        </section>
+      </div></div>
 
-      <section class="card" id="historyCard">
-        <div class="card-head">
-          <h2><svg class="icon icon-sm"><use href="#i-history"/></svg><span data-i18n="history">Recent history</span></h2>
-          <div class="head-actions">
-            <button class="btn text ripple" id="exportHistoryBtn"><span data-i18n="exportTxt">Export</span></button>
-            <button class="btn text danger ripple" id="clearHistoryBtn" data-i18n="clear">Clear</button>
+      <div class="reveal" id="historyReveal"><div class="reveal-in">
+        <section class="card" id="historyCard">
+          <div class="card-head">
+            <h2><svg class="icon icon-sm"><use href="#i-history"/></svg><span data-i18n="history">History</span></h2>
+            <div class="head-actions">
+              <button class="btn text ripple" id="exportHistoryBtn" type="button" data-i18n="exportTxt">Export</button>
+              <button class="btn text danger ripple" id="clearHistoryBtn" type="button" data-i18n="clear">Clear</button>
+            </div>
           </div>
-        </div>
-        <ul class="history-list" id="historyList"></ul>
-      </section>
+          <ul class="history-list" id="historyList"></ul>
+        </section>
+      </div></div>
     </main>
   </section>
 
-  <!-- ===== Settings view (inside the popup — no new tab needed) ===== -->
+  <!-- ===== Settings ===== -->
   <section class="view" id="view-settings" aria-label="Settings">
     <header class="app-bar">
-      <button class="icon-btn ripple" id="backBtn" data-i18n-title="back" title="Back"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
-      <div class="brand-text"><h1 data-i18n="settings">Settings</h1></div>
+      <button class="icon-btn ripple" id="backBtn" type="button" data-i18n-title="back" title="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <div class="titles"><h1 data-i18n="settings">Settings</h1></div>
     </header>
 
-    <main class="scroll">
-      <section class="card">
-        <div class="card-head"><h2><svg class="icon icon-sm"><use href="#i-palette"/></svg><span data-i18n="colors">Accent colour</span></h2><span class="value-chip" id="colorName"></span></div>
-        <div class="swatches" id="swatches" role="radiogroup"></div>
+    <main class="scroll" id="settingsScroll">
+      <h3 class="section-label" data-i18n="secAppearance">Appearance</h3>
+      <section class="card list">
+        <div class="row stack">
+          <span class="row-title" data-i18n="theme">Theme</span>
+          <div class="cbg" id="themeSeg" role="radiogroup">
+            <button class="seg" type="button" role="radio" data-value="light"><svg class="icon icon-sm"><use href="#i-sun"/></svg><span data-i18n="themeLight">Light</span></button>
+            <button class="seg" type="button" role="radio" data-value="dark"><svg class="icon icon-sm"><use href="#i-moon"/></svg><span data-i18n="themeDark">Dark</span></button>
+            <button class="seg" type="button" role="radio" data-value="system"><svg class="icon icon-sm"><use href="#i-auto"/></svg><span data-i18n="themeSystem">System</span></button>
+          </div>
+        </div>
+        <label class="row">
+          <span class="row-text"><span class="row-title" data-i18n="systemFont">System font</span><span class="row-sub" data-i18n="systemFontSub">Use your device’s font</span></span>
+          <input type="checkbox" class="switch" id="optSystemFont" role="switch" />
+        </label>
       </section>
 
+      <h3 class="section-label" data-i18n="secColor">Colour</h3>
+      <section class="card list">
+        <label class="row">
+          <span class="row-text"><span class="row-title" data-i18n="materialYou">Material You</span><span class="row-sub" id="materialYouSub" data-i18n="materialYouSub">Match your system accent</span></span>
+          <input type="checkbox" class="switch" id="optMaterialYou" role="switch" />
+        </label>
+        <div class="reveal" id="swatchReveal"><div class="reveal-in">
+          <div class="swatches" id="swatches" role="radiogroup" data-i18n-title="colorPicker"></div>
+        </div></div>
+      </section>
+
+      <h3 class="section-label" data-i18n="language">Language</h3>
       <section class="card">
-        <div class="card-head"><h2><svg class="icon icon-sm"><use href="#i-sun-moon"/></svg><span data-i18n="theme">Appearance</span></h2></div>
-        <div class="segmented" id="themeSeg" role="radiogroup">
-          <button class="seg ripple" role="radio" data-value="light"><svg class="icon icon-sm"><use href="#i-sun"/></svg><span data-i18n="themeLight">Light</span></button>
-          <button class="seg ripple" role="radio" data-value="dark"><svg class="icon icon-sm"><use href="#i-moon"/></svg><span data-i18n="themeDark">Dark</span></button>
-          <button class="seg ripple" role="radio" data-value="system"><svg class="icon icon-sm"><use href="#i-monitor"/></svg><span data-i18n="themeSystem">System</span></button>
+        <div class="cbg" id="langSeg" role="radiogroup">
+          <button class="seg" type="button" role="radio" data-value="en" data-i18n="langEn">English</button>
+          <button class="seg" type="button" role="radio" data-value="vi" data-i18n="langVi">Tiếng Việt</button>
+          <button class="seg" type="button" role="radio" data-value="system" data-i18n="langSystem">System</button>
         </div>
       </section>
 
-      <section class="card">
-        <div class="card-head"><h2><svg class="icon icon-sm"><use href="#i-languages"/></svg><span data-i18n="language">Language</span></h2></div>
-        <div class="segmented" id="langSeg" role="radiogroup">
-          <button class="seg ripple" role="radio" data-value="en">English</button>
-          <button class="seg ripple" role="radio" data-value="vi">Tiếng Việt</button>
+      <h3 class="section-label" data-i18n="secConvert">Conversion</h3>
+      <section class="card list">
+        <div class="row stack">
+          <span class="row-title" data-i18n="defaultFormat">Default format</span>
+          <div class="cbg" id="defaultFormatSeg" role="radiogroup">
+            <button class="seg" type="button" role="radio" data-value="png">PNG</button>
+            <button class="seg" type="button" role="radio" data-value="jpeg">JPEG</button>
+            <button class="seg" type="button" role="radio" data-value="webp">WEBP</button>
+          </div>
         </div>
+        <div class="row stack">
+          <div class="slider-head"><span class="row-title" data-i18n="defaultQuality">Default quality</span><span class="value-chip" id="defaultQualityValue">90%</span></div>
+          <input type="range" min="1" max="100" value="90" id="defaultQualitySlider" class="slider" aria-labelledby="defaultQualityValue" />
+        </div>
+        <label class="row">
+          <span class="row-text"><span class="row-title" data-i18n="askFilename">Ask where to save</span></span>
+          <input type="checkbox" class="switch" id="optAskFilename" role="switch" />
+        </label>
+        <label class="row">
+          <span class="row-text"><span class="row-title" data-i18n="showNotification">Notify when done</span></span>
+          <input type="checkbox" class="switch" id="optShowNotification" role="switch" />
+        </label>
       </section>
 
-      <details class="card advanced" id="advanced">
-        <summary class="ripple"><h2><svg class="icon icon-sm"><use href="#i-sliders"/></svg><span data-i18n="advanced">Advanced options</span></h2><svg class="icon chevron"><use href="#i-chevron-down"/></svg></summary>
-        <div class="advanced-body">
-          <div class="group">
-            <span class="group-label" data-i18n="defaultFormat">Default format</span>
-            <div class="segmented" id="defaultFormatSeg" role="radiogroup">
-              <button class="seg ripple" role="radio" data-value="png">PNG</button>
-              <button class="seg ripple" role="radio" data-value="jpeg">JPEG</button>
-              <button class="seg ripple" role="radio" data-value="webp">WEBP</button>
+      <h3 class="section-label" data-i18n="secHistory">History &amp; menu</h3>
+      <section class="card list">
+        <label class="row">
+          <span class="row-text"><span class="row-title" data-i18n="showHistory">Show history</span></span>
+          <input type="checkbox" class="switch" id="optShowHistory" role="switch" />
+        </label>
+        <div class="reveal" id="historyLimitReveal"><div class="reveal-in">
+          <div class="row stack">
+            <span class="row-title" data-i18n="historyLimit">Items to keep</span>
+            <div class="cbg" id="historyLimitSeg" role="radiogroup">
+              <button class="seg" type="button" role="radio" data-value="5">5</button>
+              <button class="seg" type="button" role="radio" data-value="10">10</button>
+              <button class="seg" type="button" role="radio" data-value="20">20</button>
             </div>
           </div>
-          <div class="group">
-            <div class="slider-head"><span class="group-label" data-i18n="defaultQuality">Default quality</span><span class="value-chip" id="defaultQualityValue">90%</span></div>
-            <input type="range" min="1" max="100" value="90" id="defaultQualitySlider" class="slider" />
+        </div></div>
+        <div class="row stack">
+          <span class="row-title" data-i18n="contextMenu">Right-click menu</span>
+          <div class="chips">
+            <button class="chip" type="button" aria-pressed="true" id="menuOriginal"><svg class="icon icon-sm"><use href="#i-check"/></svg><span data-i18n="menuOriginal">Original</span></button>
+            <button class="chip" type="button" aria-pressed="true" id="menuPng"><svg class="icon icon-sm"><use href="#i-check"/></svg><span>PNG</span></button>
+            <button class="chip" type="button" aria-pressed="true" id="menuJpeg"><svg class="icon icon-sm"><use href="#i-check"/></svg><span>JPEG</span></button>
+            <button class="chip" type="button" aria-pressed="true" id="menuWebp"><svg class="icon icon-sm"><use href="#i-check"/></svg><span>WEBP</span></button>
           </div>
-          <div class="group">
-            <label class="switch"><input type="checkbox" id="optShowHistory" /><span class="track"><span class="thumb"></span></span><span class="switch-text" data-i18n="showHistory">Show recent history</span></label>
-            <div class="segmented small" id="historyLimitSeg" role="radiogroup" aria-label="History size">
-              <button class="seg ripple" role="radio" data-value="5">5</button>
-              <button class="seg ripple" role="radio" data-value="10">10</button>
-              <button class="seg ripple" role="radio" data-value="20">20</button>
-            </div>
-          </div>
-          <div class="group">
-            <span class="group-label" data-i18n="contextMenu">Right-click menu formats</span>
-            <label class="switch"><input type="checkbox" id="menuOriginal" /><span class="track"><span class="thumb"></span></span><span class="switch-text" data-i18n="menuOriginal">Original</span></label>
-            <label class="switch"><input type="checkbox" id="menuPng" /><span class="track"><span class="thumb"></span></span><span class="switch-text">PNG</span></label>
-            <label class="switch"><input type="checkbox" id="menuJpeg" /><span class="track"><span class="thumb"></span></span><span class="switch-text">JPEG</span></label>
-            <label class="switch"><input type="checkbox" id="menuWebp" /><span class="track"><span class="thumb"></span></span><span class="switch-text">WEBP</span></label>
-          </div>
-          <div class="group">
-            <label class="switch"><input type="checkbox" id="optAskFilename" /><span class="track"><span class="thumb"></span></span><span class="switch-text" data-i18n="askFilename">Ask where to save each time</span></label>
-            <label class="switch"><input type="checkbox" id="optShowNotification" /><span class="track"><span class="thumb"></span></span><span class="switch-text" data-i18n="showNotification">Notify after saving</span></label>
-          </div>
-          <div class="btn-row">
-            <button class="btn outlined ripple" id="exportSettingsBtn"><svg class="icon"><use href="#i-download"/></svg><span data-i18n="exportSettings">Export</span></button>
-            <button class="btn outlined ripple" id="importSettingsBtn"><svg class="icon"><use href="#i-upload"/></svg><span data-i18n="importSettings">Import</span></button>
-            <input type="file" id="importSettingsFile" accept="application/json" hidden />
-          </div>
-          <button class="btn text danger block ripple" id="resetBtn"><svg class="icon"><use href="#i-rotate-ccw"/></svg><span id="resetLabel" data-i18n="resetDefault">Reset to default</span></button>
         </div>
-      </details>
+      </section>
 
+      <h3 class="section-label" data-i18n="secBackup">Backup</h3>
+      <section class="card">
+        <div class="btn-row">
+          <button class="btn outlined ripple" id="exportSettingsBtn" type="button"><svg class="icon"><use href="#i-download"/></svg><span data-i18n="exportSettings">Export</span></button>
+          <button class="btn outlined ripple" id="importSettingsBtn" type="button"><svg class="icon"><use href="#i-upload"/></svg><span data-i18n="importSettings">Import</span></button>
+          <input type="file" id="importSettingsFile" accept="application/json" hidden />
+        </div>
+        <button class="btn text danger block ripple" id="resetBtn" type="button"><svg class="icon"><use href="#i-reset"/></svg><span id="resetLabel" data-i18n="resetDefault">Reset settings</span></button>
+      </section>
+
+      <h3 class="section-label" data-i18n="about">About</h3>
       <section class="card about">
         <div class="about-head">
-          <img src="icons/icon128.png" alt="" width="48" height="48" />
-          <div>
-            <h2>Photo Converter</h2>
-            <p><span data-i18n="version">Version</span> <span id="versionLabel">3.0.0</span></p>
-          </div>
+          <img src="icons/icon128.png" alt="" width="56" height="56" />
+          <div><h2>Photo Converter</h2><p><span data-i18n="version">Version</span> <span id="versionLabel">4.0.0</span></p></div>
         </div>
         <ul class="about-list">
-          <li><svg class="icon icon-sm"><use href="#i-user"/></svg><span><span data-i18n="author">Author</span>: <strong>minhtrong67</strong></span></li>
-          <li><svg class="icon icon-sm"><use href="#i-sparkles"/></svg><span data-i18n="aiCredit">Built with the help of Claude AI</span></li>
+          <li><span class="about-ico"><svg class="icon icon-sm"><use href="#i-user"/></svg></span><span class="about-text"><span class="about-k" data-i18n="author">Author</span><strong>minhtrong67</strong></span></li>
+          <li><span class="about-ico"><svg class="icon icon-sm"><use href="#i-ai"/></svg></span><span class="about-text"><span class="about-k" data-i18n="aiSupport">AI support</span><strong>Claude Sonnet 5.5</strong></span></li>
+          <li><span class="about-ico"><svg class="icon icon-sm"><use href="#i-code"/></svg></span><span class="about-text"><span class="about-k" data-i18n="license">License</span><strong data-i18n="licenseText">Open source · MIT</strong></span></li>
+          <li><span class="about-ico"><svg class="icon icon-sm"><use href="#i-shield"/></svg></span><span class="about-text"><span class="about-k" data-i18n="privacy">Privacy</span><strong data-i18n="privacyText">Runs on your device. Nothing is uploaded.</strong></span></li>
         </ul>
-        <button class="btn tonal block ripple" id="landingBtn"><svg class="icon"><use href="#i-external-link"/></svg><span data-i18n="openLanding">Open introduction page</span></button>
       </section>
     </main>
   </section>
@@ -220,6 +263,7 @@
   <div class="snackbar" id="toast" role="status" aria-live="polite"></div>
 </div>
 
+<script src="js/mcu.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/theme.js"></script>

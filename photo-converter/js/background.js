@@ -1,4 +1,4 @@
-// Photo Converter — background service worker (author: minhtrong67, built with Claude)
+// Photo Converter — background service worker (author: minhtrong67)
 
 importScripts("i18n.js", "storage.js");
 
@@ -43,7 +43,7 @@ let menuQueue = Promise.resolve();
 function rebuildContextMenus() {
   menuQueue = menuQueue.then(async () => {
     const s = await store.loadSettings();
-    i18n.setLang(s.language);
+    i18n.setLang(resolveLanguage(s.language));
     await new Promise((resolve) => chrome.contextMenus.removeAll(resolve));
     const items = [
       [s.menuOriginal, "save-original", "menuOriginal"],
@@ -91,11 +91,18 @@ function notify(ok) {
   });
 }
 
+function extFromUrl(url) {
+  try {
+    const m = new URL(url).pathname.match(/\.([a-z0-9]{2,4})$/i);
+    return m ? m[1].toLowerCase() : "img";
+  } catch (_) { return "img"; }
+}
+
 /* ============ Core save flow ============ */
 
 async function saveImageFromUrl(imageUrl, format, source) {
   const settings = await store.loadSettings();
-  i18n.setLang(settings.language);
+  i18n.setLang(resolveLanguage(settings.language));
   try {
     const result = await convertViaOffscreen({ url: imageUrl, format, quality: settings.defaultQuality });
     if (!result || !result.ok) throw new Error((result && result.error) || "Conversion error");
@@ -105,21 +112,14 @@ async function saveImageFromUrl(imageUrl, format, source) {
     await chrome.downloads.download({ url: result.blobUrl, filename, saveAs: settings.askFilename, conflictAction: "uniquify" });
 
     await store.addToHistory({ source, originalUrl: imageUrl, filename, format, thumbnail: result.thumbnail || "" }, settings.historyLimit);
-    flashBadge("✓", "#2E9E5B");
+    flashBadge("✓", "#1E6FEB");
     if (settings.showNotification) notify(true);
   } catch (err) {
     // The user closing the "Save as" dialog is not a failure.
     if (String(err && err.message).includes("canceled")) return;
-    flashBadge("!", "#E0522E");
+    flashBadge("!", "#BA1A1A");
     if (settings.showNotification) notify(false);
   }
-}
-
-function extFromUrl(url) {
-  try {
-    const m = new URL(url).pathname.match(/\.([a-z0-9]{2,4})$/i);
-    return m ? m[1].toLowerCase() : "img";
-  } catch (_) { return "img"; }
 }
 
 /* ============ Event wiring ============ */

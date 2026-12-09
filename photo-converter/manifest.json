@@ -3,7 +3,7 @@
   "name": "__MSG_extName__",
   "short_name": "Photo Converter",
   "description": "__MSG_extDescription__",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "author": "minhtrong67",
   "minimum_chrome_version": "116",
   "default_locale": "en",
@@ -15,6 +15,5 @@
   },
   "background": { "service_worker": "js/background.js" },
   "permissions": ["contextMenus", "downloads", "storage", "offscreen", "notifications"],
-  "host_permissions": ["<all_urls>"],
-  "sandbox": { "pages": ["index.html"] }
+  "host_permissions": ["<all_urls>"]
 }

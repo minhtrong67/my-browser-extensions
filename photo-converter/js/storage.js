@@ -1,10 +1,14 @@
-// Photo Converter — storage module (author: minhtrong67, built with Claude)
+// Photo Converter — storage module (author: minhtrong67)
 // Shared by popup.html (<script>) and background.js (importScripts).
 
+const DEFAULT_COLOR = "#1E6FEB"; // blue
+
 const DEFAULT_SETTINGS = {
-  language: null, // null = auto-detect on first run
+  language: "system", // system | en | vi
   theme: "system", // light | dark | system
-  color: "#FF5722", // Material seed colour
+  color: DEFAULT_COLOR, // seed colour (used when Material You is off or unavailable)
+  materialYou: true, // take the seed colour from the system accent
+  systemFont: false, // false = M3 Expressive font (Google Sans Flex)
   showHistory: true,
   historyLimit: 10,
   defaultFormat: "png",
@@ -17,7 +21,7 @@ const DEFAULT_SETTINGS = {
   menuWebp: true
 };
 
-const APP_VERSION = "3.0.0";
+const APP_VERSION = "4.0.0";
 const STORAGE_KEY = "photoconverter_settings";
 const HISTORY_KEY = "photoconverter_history";
 const LEGACY_KEYS = [
@@ -33,13 +37,23 @@ function detectLanguage() {
   return /^vi/i.test(lang) ? "vi" : "en";
 }
 
+/** "system" → the browser language (vi or en); otherwise the explicit choice. */
+function resolveLanguage(pref) {
+  return pref === "vi" || pref === "en" ? pref : detectLanguage();
+}
+
 /** Whitelists + validates every setting so imported/legacy data can never poison the app. */
 function sanitizeSettings(raw) {
-  const s = { ...DEFAULT_SETTINGS, ...(raw && typeof raw === "object" ? raw : {}) };
+  const r = raw && typeof raw === "object" ? raw : {};
+  const s = { ...DEFAULT_SETTINGS, ...r };
   const out = {};
-  out.language = s.language === "vi" || s.language === "en" ? s.language : detectLanguage();
+  out.language = ["system", "en", "vi"].includes(s.language) ? s.language : "system";
   out.theme = ["light", "dark", "system"].includes(s.theme) ? s.theme : "system";
-  out.color = /^#[0-9a-f]{6}$/i.test(s.color) ? s.color.toUpperCase() : DEFAULT_SETTINGS.color;
+  out.color = /^#[0-9a-f]{6}$/i.test(s.color) ? s.color.toUpperCase() : DEFAULT_COLOR;
+  // v3 stored orange (#FF5722) as its default: move those users to the new blue default.
+  if (!("materialYou" in r) && out.color === "#FF5722") out.color = DEFAULT_COLOR;
+  out.materialYou = typeof s.materialYou === "boolean" ? s.materialYou : true;
+  out.systemFont = !!s.systemFont;
   out.showHistory = !!s.showHistory;
   out.historyLimit = [5, 10, 20].includes(Number(s.historyLimit)) ? Number(s.historyLimit) : 10;
   out.defaultFormat = ["png", "jpeg", "webp"].includes(s.defaultFormat) ? s.defaultFormat : "png";
@@ -115,7 +129,8 @@ const store = {
   },
   /** Adds one or many entries with a single read + single write. */
   async addToHistory(entries, limit) {
-    const list = (Array.isArray(entries) ? entries : [entries]).map((e) => ({ ...e, ts: Date.now() }));
+    const now = Date.now();
+    const list = (Array.isArray(entries) ? entries : [entries]).map((e, i) => ({ ...e, ts: now + i }));
     const history = await this.loadHistory();
     const trimmed = [...list.reverse(), ...history].slice(0, limit);
     await this.saveHistory(trimmed);

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Art Collector</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+<div class="shell">
+
+  <aside class="side">
+    <div class="brand">
+      <img src="icons/logo.svg" alt="" width="44" height="44">
+      <div class="brand-text">
+        <span class="t-title-m">Art Collector</span>
+        <span class="t-body-s muted" data-i18n="settings">Settings</span>
+      </div>
+    </div>
+
+    <!-- Navigation rail (wide) / navigation bar (compact) -->
+    <nav class="nav" id="nav" role="tablist">
+      <button class="nav-item" role="tab" data-pane="saving"><span class="nav-ind"><i data-icon="folder-down" data-size="24"></i></span><span class="nav-label" data-i18n="navSaving">Saving</span></button>
+      <button class="nav-item" role="tab" data-pane="images"><span class="nav-ind"><i data-icon="images" data-size="24"></i></span><span class="nav-label" data-i18n="navImages">Images</span></button>
+      <button class="nav-item" role="tab" data-pane="appearance"><span class="nav-ind"><i data-icon="palette" data-size="24"></i></span><span class="nav-label" data-i18n="navAppearance">Appearance</span></button>
+      <button class="nav-item" role="tab" data-pane="about"><span class="nav-ind"><i data-icon="info" data-size="24"></i></span><span class="nav-label" data-i18n="navAbout">About</span></button>
+    </nav>
+  </aside>
+
+  <main class="page">
+
+    <!-- ① Saving -->
+    <section class="pane" id="pane-saving" role="tabpanel">
+      <h1 class="t-headline-l" data-i18n="navSaving">Saving</h1>
+
+      <h2 class="section t-title-s" data-i18n="saveLocation">Where to save</h2>
+      <div class="group" id="modeGroup" role="radiogroup">
+        <button class="item option state" role="radio" data-mode="ask">
+          <span class="radio"></span>
+          <span class="item-text"><span class="item-title" data-i18n="saveModeAsk">Ask every time</span><span class="item-desc" data-i18n="saveModeAskDesc"></span></span>
+        </button>
+        <button class="item option state" role="radio" data-mode="downloads">
+          <span class="radio"></span>
+          <span class="item-text"><span class="item-title" data-i18n="saveModeDownloads">Downloads</span><span class="item-desc" data-i18n="saveModeDownloadsDesc"></span></span>
+        </button>
+        <button class="item option state" role="radio" data-mode="subfolder">
+          <span class="radio"></span>
+          <span class="item-text"><span class="item-title" data-i18n="saveModeSubfolder">Custom folder</span><span class="item-desc" data-i18n="saveModeSubfolderDesc"></span></span>
+        </button>
+      </div>
+
+      <!-- Only for "Custom folder" -->
+      <div class="reveal" id="subfolderReveal"><div class="reveal-inner">
+        <div class="group">
+          <div class="item stacked">
+            <div class="field" id="subfolderField">
+              <input id="saveSubfolder" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="subfolderPlaceholder">
+              <label for="saveSubfolder" data-i18n="subfolderLabel">Folder name</label>
+            </div>
+            <span class="support" id="subfolderHint" data-i18n="subfolderHint"></span>
+            <span class="support error" id="subfolderError" role="alert"></span>
+          </div>
+        </div>
+      </div></div>
+
+      <!-- Hidden when the browser's Save As dialog decides -->
+      <div class="reveal" id="conflictReveal"><div class="reveal-inner">
+        <div class="group">
+          <div class="item stacked">
+            <span class="item-title" id="conflictLabel" data-i18n="conflictAction">If the file already exists</span>
+            <div class="seg fill" id="conflictSegment" role="group" aria-labelledby="conflictLabel">
+              <button data-val="uniquify"><span data-i18n="uniquify">Rename</span></button>
+              <button data-val="overwrite"><span data-i18n="overwrite">Replace</span></button>
+              <button data-val="prompt"><span data-i18n="prompt">Ask</span></button>
+            </div>
+          </div>
+        </div>
+      </div></div>
+
+      <h2 class="section t-title-s" data-i18n="filenameTemplate">File name</h2>
+      <div class="group">
+        <div class="item stacked">
+          <div class="field">
+            <input id="filenameTemplate" type="text" autocomplete="off" spellcheck="false" placeholder="{original}">
+            <label for="filenameTemplate" data-i18n="filenameLabel">Name pattern</label>
+          </div>
+          <div class="chips" id="varChips">
+            <button class="chip assist state" data-var="{original}">{original}</button>
+            <button class="chip assist state" data-var="{date}">{date}</button>
+            <button class="chip assist state" data-var="{time}">{time}</button>
+            <button class="chip assist state" data-var="{datetime}">{datetime}</button>
+          </div>
+          <span class="support flush" data-i18n="filenameTemplateHint"></span>
+          <div class="preview">
+            <i data-icon="file-image" data-size="22"></i>
+            <span class="preview-text"><span class="t-label-s muted" data-i18n="previewLabel">Preview</span><code id="previewValue"></code></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="group spaced">
+        <label class="item">
+          <i data-icon="bell" data-size="24" class="lead-icon"></i>
+          <span class="item-text"><span class="item-title" data-i18n="notifications">Notify when saved</span><span class="item-desc" data-i18n="notificationsHint"></span></span>
+          <span class="switch"><input type="checkbox" id="showNotification" role="switch"><span class="track"><span class="thumb"><i data-icon="check" data-size="16"></i></span></span></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- ② Images -->
+    <section class="pane" id="pane-images" role="tabpanel" hidden>
+      <h1 class="t-headline-l" data-i18n="navImages">Images</h1>
+
+      <h2 class="section t-title-s" data-i18n="sectionConversion">Convert to JPG</h2>
+      <div class="group">
+        <div class="item stacked">
+          <div class="slider-head">
+            <i data-icon="sliders-horizontal" data-size="24" class="lead-icon"></i>
+            <span class="item-text"><label class="item-title" for="quality" data-i18n="quality">JPG quality</label><span class="item-desc" data-i18n="qualityHint"></span></span>
+            <output class="value" id="qualityBadge" for="quality">92</output>
+          </div>
+          <input type="range" class="slider" id="quality" min="10" max="100" step="1" value="92">
+        </div>
+        <label class="item">
+          <i data-icon="image" data-size="24" class="lead-icon"></i>
+          <span class="item-text"><span class="item-title" data-i18n="convertWebp">WebP to JPG</span><span class="item-desc" data-i18n="convertWebpHint"></span></span>
+          <span class="switch"><input type="checkbox" id="convertWebp" role="switch"><span class="track"><span class="thumb"><i data-icon="check" data-size="16"></i></span></span></span>
+        </label>
+        <label class="item">
+          <i data-icon="image" data-size="24" class="lead-icon"></i>
+          <span class="item-text"><span class="item-title" data-i18n="convertPng">PNG to JPG</span><span class="item-desc" data-i18n="convertPngHint"></span></span>
+          <span class="switch"><input type="checkbox" id="convertPng" role="switch"><span class="track"><span class="thumb"><i data-icon="check" data-size="16"></i></span></span></span>
+        </label>
+        <label class="item">
+          <i data-icon="image-play" data-size="24" class="lead-icon"></i>
+          <span class="item-text"><span class="item-title" data-i18n="convertGif">GIF to JPG</span><span class="item-desc" data-i18n="convertGifHint"></span></span>
+          <span class="switch"><input type="checkbox" id="convertGif" role="switch"><span class="track"><span class="thumb"><i data-icon="check" data-size="16"></i></span></span></span>
+        </label>
+      </div>
+
+      <h2 class="section t-title-s" data-i18n="sectionScanning">Scanning</h2>
+      <div class="group">
+        <label class="item">
+          <i data-icon="badge-check" data-size="24" class="lead-icon"></i>
+          <span class="item-text"><span class="item-title" data-i18n="hideLogos">Hide logos</span><span class="item-desc" data-i18n="hideLogosHint"></span></span>
+          <span class="switch"><input type="checkbox" id="hideLogos" role="switch"><span class="track"><span class="thumb"><i data-icon="check" data-size="16"></i></span></span></span>
+        </label>
+        <div class="item stacked">
+          <div class="slider-head">
+            <i data-icon="ruler" data-size="24" class="lead-icon"></i>
+            <span class="item-text"><label class="item-title" for="minImageSize" data-i18n="minSize">Minimum size</label><span class="item-desc" data-i18n="minSizeHint"></span></span>
+            <output class="value" id="minSizeBadge" for="minImageSize">32px</output>
+          </div>
+          <input type="range" class="slider" id="minImageSize" min="0" max="200" step="8" value="32">
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ Appearance -->
+    <section class="pane" id="pane-appearance" role="tabpanel" hidden>
+      <h1 class="t-headline-l" data-i18n="navAppearance">Appearance</h1>
+      <div class="group">
+        <div class="item stacked">
+          <span class="item-title" id="themeLabel" data-i18n="theme">Theme</span>
+          <div class="seg fill" id="themeSegment" role="group" aria-labelledby="themeLabel">
+            <button data-val="light"><i data-icon="sun" data-size="20"></i><span data-i18n="themeLight">Light</span></button>
+            <button data-val="dark"><i data-icon="moon" data-size="20"></i><span data-i18n="themeDark">Dark</span></button>
+            <button data-val="system"><i data-icon="monitor" data-size="20"></i><span data-i18n="themeSystem">System</span></button>
+          </div>
+        </div>
+        <div class="item stacked">
+          <span class="item-title" id="langLabel" data-i18n="language">Language</span>
+          <div class="seg fill" id="langSegment" role="group" aria-labelledby="langLabel">
+            <button data-val="en"><span data-i18n="langEn">English</span></button>
+            <button data-val="vi"><span data-i18n="langVi">Tiếng Việt</span></button>
+            <button data-val="system"><span data-i18n="langSystem">System</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ④ About -->
+    <section class="pane" id="pane-about" role="tabpanel" hidden>
+      <h1 class="t-headline-l" data-i18n="navAbout">About</h1>
+      <div class="hero">
+        <img src="icons/logo.svg" alt="" width="96" height="96">
+        <div class="t-headline-s">Art Collector</div>
+        <p class="t-body-l hero-desc" data-i18n="appDesc"></p>
+      </div>
+      <div class="group spaced">
+        <div class="item">
+          <i data-icon="tag" data-size="24" class="lead-icon"></i>
+          <span class="item-text"><span class="item-title" data-i18n="aboutVersion">Version</span></span>
+          <span class="item-value" id="aboutVersion"></span>
+        </div>
+        <div class="item">
+          <i data-icon="user" data-size="24" class="lead-icon"></i>
+          <span class="item-text"><span class="item-title" data-i18n="aboutAuthor">Author</span></span>
+          <span class="item-value" id="aboutAuthor"></span>
+        </div>
+        <div class="item">
+          <i data-icon="sparkles" data-size="24" class="lead-icon accent"></i>
+          <span class="item-text"><span class="item-title" data-i18n="aboutAi">AI assistant</span><span class="item-desc" data-i18n="aboutAiHint"></span></span>
+          <span class="item-value" id="aboutAi"></span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<button class="fab lg" id="btnTop" data-i18n-title="backToTop" tabindex="-1" aria-hidden="true"><i data-icon="arrow-up" data-size="24"></i></button>
+
+<div class="snackbar" id="snackbar" role="status" aria-live="polite">
+  <span class="snack-icon" id="snackIcon"></span>
+  <span class="t-body-m" id="snackMsg"></span>
+</div>
+
+<script src="icons.js"></script>
+<script src="shared.js"></script>
+<script src="ui.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

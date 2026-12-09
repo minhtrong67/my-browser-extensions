@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Art Collector</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- Top app bar -->
+  <header class="appbar">
+    <img class="app-logo" src="icons/logo.svg" alt="" width="44" height="44">
+    <div class="titles">
+      <span class="t-title-l app-name" id="appName">Art Collector</span>
+      <span class="t-body-s muted truncate" id="appSub"></span>
+    </div>
+    <button class="icon-btn state" id="btnRescan" data-i18n-title="rescan"><i data-icon="rotate-cw" data-size="24"></i></button>
+    <button class="icon-btn state" id="btnSettings" data-i18n-title="openSettings"><i data-icon="settings" data-size="24"></i></button>
+  </header>
+
+  <!-- Search + view switch -->
+  <div class="toolbar" id="toolbar" hidden>
+    <div class="search">
+      <i data-icon="search" data-size="22" class="search-icon"></i>
+      <input id="search" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="searchPlaceholder">
+      <button class="icon-btn search-clear state" id="searchClear" hidden data-i18n-title="clearSearch"><i data-icon="x" data-size="20"></i></button>
+    </div>
+    <div class="seg view-seg" role="group">
+      <button id="viewGrid" aria-pressed="true" data-i18n-title="gridView"><i data-icon="layout-grid" data-size="22"></i></button>
+      <button id="viewList" aria-pressed="false" data-i18n-title="listView"><i data-icon="list" data-size="22"></i></button>
+    </div>
+  </div>
+
+  <!-- Format chips + logo toggle -->
+  <div class="filter-row" id="filterRow" hidden></div>
+
+  <!-- Content -->
+  <main class="content" id="content">
+    <div class="status" id="loadingState" hidden>
+      <div class="loader" id="loader"></div>
+      <p class="t-body-m muted" data-i18n="scanning">Scanning…</p>
+    </div>
+
+    <div class="empty" id="emptyState" hidden>
+      <div class="empty-shape">
+        <span id="emptyShape"></span>
+        <span class="glyph" id="emptyIcon"></span>
+      </div>
+      <h2 class="empty-title t-title-l" id="emptyTitle"></h2>
+      <p class="empty-desc t-body-m" id="emptyDesc"></p>
+      <button class="btn tonal has-icon state" id="emptyAction"></button>
+    </div>
+
+    <div id="imageList" role="group" hidden></div>
+  </main>
+
+  <button class="fab" id="btnTop" data-i18n-title="backToTop" tabindex="-1" aria-hidden="true"><i data-icon="arrow-up" data-size="24"></i></button>
+
+  <!-- Action bar -->
+  <footer class="bar" id="commandbar" hidden>
+    <div class="progress" id="progress" hidden><div class="progress-fill" id="progressFill"></div></div>
+    <button class="icon-btn tonal state lg" id="btnSelectAll">
+      <i data-icon="square-check" data-size="24" id="selectAllIcon"></i>
+    </button>
+    <span class="t-label-l muted truncate selection-text" id="selectionText"></span>
+    <button class="icon-btn state" id="btnClear" hidden data-i18n-title="clearSelection"><i data-icon="x" data-size="22"></i></button>
+    <button class="btn text state" id="btnCancel" hidden data-i18n="cancel"></button>
+    <button class="btn filled lg has-icon state" id="btnSave">
+      <i data-icon="download" data-size="22" id="saveIcon"></i>
+      <span id="btnSaveLabel"></span>
+    </button>
+  </footer>
+
+  <div class="snackbar" id="snackbar" role="status" aria-live="polite">
+    <span class="snack-icon" id="snackIcon"></span>
+    <span class="t-body-m" id="snackMsg"></span>
+  </div>
+
+  <script src="icons.js"></script>
+  <script src="shared.js"></script>
+  <script src="ui.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

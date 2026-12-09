@@ -1,6 +1,6 @@
-// Photo Converter — offscreen document (author: minhtrong67, built with Claude)
-// Hidden extension page with DOM/canvas access. background.js sends it an image URL;
-// it fetches, decodes, re-encodes and returns a blob: URL (no base64 round-trip = faster, lighter).
+// Photo Converter — offscreen document (author: minhtrong67)
+// Hidden extension page with canvas access. background.js sends it an image URL; it fetches,
+// decodes, re-encodes and returns a blob: URL (no base64 round-trip = faster and lighter).
 
 const MIME_BY_FORMAT = { png: "image/png", jpeg: "image/jpeg", webp: "image/webp" };
 const EXT_BY_FORMAT = { png: "png", jpeg: "jpg", webp: "webp" };
@@ -30,11 +30,30 @@ function extFromMime(mime) {
   return "img";
 }
 
-async function makeThumbnail(bitmap) {
-  const scale = Math.min(1, 96 / Math.max(bitmap.width, bitmap.height));
-  thumb.width = Math.max(1, Math.round(bitmap.width * scale));
-  thumb.height = Math.max(1, Math.round(bitmap.height * scale));
-  thumb.getContext("2d").drawImage(bitmap, 0, 0, thumb.width, thumb.height);
+/** Decodes a blob to something drawable. Falls back to <img> for formats createImageBitmap rejects (SVG). */
+async function decode(blob) {
+  try {
+    const bmp = await createImageBitmap(blob);
+    return { src: bmp, width: bmp.width, height: bmp.height, close: () => bmp.close() };
+  } catch (_) {
+    const url = URL.createObjectURL(blob);
+    try {
+      const img = await new Promise((res, rej) => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = () => rej(new Error("Decode failed"));
+        i.src = url;
+      });
+      return { src: img, width: img.naturalWidth || 512, height: img.naturalHeight || 512, close: () => URL.revokeObjectURL(url) };
+    } catch (e) { URL.revokeObjectURL(url); throw e; }
+  }
+}
+
+async function makeThumbnail(d) {
+  const scale = Math.min(1, 96 / Math.max(d.width, d.height));
+  thumb.width = Math.max(1, Math.round(d.width * scale));
+  thumb.height = Math.max(1, Math.round(d.height * scale));
+  thumb.getContext("2d").drawImage(d.src, 0, 0, thumb.width, thumb.height);
   return blobToDataURL(await thumb.convertToBlob({ type: "image/webp", quality: 0.7 }));
 }
 
@@ -50,30 +69,29 @@ async function convertImage({ url, format, quality }) {
   if (!resp.ok) throw new Error(`Fetch failed (${resp.status})`);
   const source = await resp.blob();
 
-  // "original": no re-encoding — download the exact bytes that were fetched.
+  // "original": no re-encoding — save the exact bytes that were fetched.
   if (format === "original") {
-    const bmp = await createImageBitmap(source).catch(() => null);
-    const thumbnail = bmp ? await makeThumbnail(bmp) : null;
-    if (bmp) bmp.close();
+    let thumbnail = null;
+    try { const d = await decode(source); try { thumbnail = await makeThumbnail(d); } finally { d.close(); } } catch (_) {}
     return { blobUrl: publish(source), thumbnail, ext: extFromMime(source.type) };
   }
 
-  const bitmap = await createImageBitmap(source);
+  const d = await decode(source);
   try {
-    if (bitmap.width * bitmap.height > MAX_AREA) throw new Error("Image too large");
-    work.width = bitmap.width;
-    work.height = bitmap.height;
+    if (d.width * d.height > MAX_AREA) throw new Error("Image too large");
+    work.width = d.width;
+    work.height = d.height;
     const ctx = work.getContext("2d");
     if (format === "jpeg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, work.width, work.height); } // no black background for transparent images
     else ctx.clearRect(0, 0, work.width, work.height);
-    ctx.drawImage(bitmap, 0, 0);
+    ctx.drawImage(d.src, 0, 0, d.width, d.height);
 
     const type = MIME_BY_FORMAT[format] || "image/png";
     const q = Math.min(Math.max(Number(quality) || 92, 1), 100) / 100;
     const out = await work.convertToBlob(type === "image/png" ? { type } : { type, quality: q });
-    return { blobUrl: publish(out), thumbnail: await makeThumbnail(bitmap), ext: EXT_BY_FORMAT[format] || "img" };
+    return { blobUrl: publish(out), thumbnail: await makeThumbnail(d), ext: EXT_BY_FORMAT[format] || "img" };
   } finally {
-    bitmap.close();
+    d.close();
   }
 }
 
