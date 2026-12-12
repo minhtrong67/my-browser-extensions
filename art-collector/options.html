@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="shared.css">
   <link rel="stylesheet" href="options.css">
+  <script src="vendor/mcu.js"></script>
+  <script src="theme.js"></script>
 </head>
 <body>
 <div class="shell">
@@ -161,23 +163,52 @@
     <!-- ③ Appearance -->
     <section class="pane" id="pane-appearance" role="tabpanel" hidden>
       <h1 class="t-headline-l" data-i18n="navAppearance">Appearance</h1>
+
+      <h2 class="section t-title-s" id="langHeading" data-i18n="language">Language</h2>
       <div class="group">
         <div class="item stacked">
-          <span class="item-title" id="themeLabel" data-i18n="theme">Theme</span>
-          <div class="seg fill" id="themeSegment" role="group" aria-labelledby="themeLabel">
-            <button data-val="light"><i data-icon="sun" data-size="20"></i><span data-i18n="themeLight">Light</span></button>
-            <button data-val="dark"><i data-icon="moon" data-size="20"></i><span data-i18n="themeDark">Dark</span></button>
-            <button data-val="system"><i data-icon="monitor" data-size="20"></i><span data-i18n="themeSystem">System</span></button>
-          </div>
-        </div>
-        <div class="item stacked">
-          <span class="item-title" id="langLabel" data-i18n="language">Language</span>
-          <div class="seg fill" id="langSegment" role="group" aria-labelledby="langLabel">
+          <div class="seg fill" id="langSegment" role="group" aria-labelledby="langHeading">
             <button data-val="en"><span data-i18n="langEn">English</span></button>
             <button data-val="vi"><span data-i18n="langVi">Tiếng Việt</span></button>
             <button data-val="system"><span data-i18n="langSystem">System</span></button>
           </div>
         </div>
+      </div>
+
+      <h2 class="section t-title-s" id="themeHeading" data-i18n="theme">Theme</h2>
+      <div class="group">
+        <div class="item stacked">
+          <div class="seg fill" id="themeSegment" role="group" aria-labelledby="themeHeading">
+            <button data-val="light"><i data-icon="sun" data-size="20"></i><span data-i18n="themeLight">Light</span></button>
+            <button data-val="dark"><i data-icon="moon" data-size="20"></i><span data-i18n="themeDark">Dark</span></button>
+            <button data-val="system"><i data-icon="monitor" data-size="20"></i><span data-i18n="themeSystem">System</span></button>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section t-title-s" id="colorHeading" data-i18n="themeColor">Theme color</h2>
+      <div class="group">
+        <div class="item stacked">
+          <div class="swatches" id="swatches" role="radiogroup" aria-labelledby="colorHeading"></div>
+          <span class="support flush" id="swatchHint"></span>
+        </div>
+      </div>
+
+      <h2 class="section t-title-s" id="textHeading" data-i18n="sectionText">Text</h2>
+      <div class="group">
+        <div class="item stacked">
+          <span class="item-title" id="sizeLabel" data-i18n="fontSize">Text size</span>
+          <div class="seg fill" id="sizeSegment" role="group" aria-labelledby="sizeLabel">
+            <button data-val="small"><span data-i18n="sizeSmall">Small</span></button>
+            <button data-val="medium"><span data-i18n="sizeMedium">Medium</span></button>
+            <button data-val="large"><span data-i18n="sizeLarge">Large</span></button>
+          </div>
+        </div>
+        <label class="item">
+          <i data-icon="type" data-size="24" class="lead-icon"></i>
+          <span class="item-text"><span class="item-title" data-i18n="systemFont">Use system font</span><span class="item-desc" data-i18n="systemFontHint"></span></span>
+          <span class="switch"><input type="checkbox" id="systemFont" role="switch"><span class="track"><span class="thumb"><i data-icon="check" data-size="16"></i></span></span></span>
+        </label>
       </div>
     </section>
 
@@ -185,7 +216,7 @@
     <section class="pane" id="pane-about" role="tabpanel" hidden>
       <h1 class="t-headline-l" data-i18n="navAbout">About</h1>
       <div class="hero">
-        <img src="icons/logo.svg" alt="" width="96" height="96">
+        <img src="icons/logo.svg" alt="" width="112" height="112">
         <div class="t-headline-s">Art Collector</div>
         <p class="t-body-l hero-desc" data-i18n="appDesc"></p>
       </div>
@@ -204,6 +235,11 @@
           <i data-icon="sparkles" data-size="24" class="lead-icon accent"></i>
           <span class="item-text"><span class="item-title" data-i18n="aboutAi">AI assistant</span><span class="item-desc" data-i18n="aboutAiHint"></span></span>
           <span class="item-value" id="aboutAi"></span>
+        </div>
+        <div class="item">
+          <i data-icon="heart" data-size="24" class="lead-icon"></i>
+          <span class="item-text"><span class="item-title" data-i18n="licenseLabel">License</span></span>
+          <span class="item-value" data-i18n="licenseValue"></span>
         </div>
       </div>
     </section>

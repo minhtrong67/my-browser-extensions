@@ -3,29 +3,34 @@
 
 let t = I18N.en;
 let current = {};
-const state = { mode: "ask", theme: "system", lang: "system", conflict: "uniquify" };
+const state = { mode: "ask", theme: "system", lang: "system", conflict: "uniquify",
+                color: "violet", customColor: "#6A4CFF", fontSize: "medium", systemFont: false };
+let autoSeed = null;
 const PANES = ["saving", "images", "appearance", "about"];
 
 const $ = (id) => document.getElementById(id);
 
 async function init() {
-  // Paint in the last-known theme right away, before storage resolves.
-  applyTheme(getCachedThemePrefs().theme);
-
+  initTooltips();
   current = await getSettings();
+  autoSeed = await getAutoSeed();
   state.mode = current.saveMode || "ask";
   state.theme = current.theme || "system";
   state.lang = current.language || "system";
   state.conflict = current.conflictAction || "uniquify";
+  state.color = current.themeColor || "violet";
+  state.customColor = current.customColor || "#6A4CFF";
+  state.fontSize = current.fontSize || "medium";
+  state.systemFont = !!current.systemFont;
 
   t = I18N[resolveLang(state.lang)];
-  applyTheme(state.theme);
+  buildSwatches();
+  applyLook(false);
   loadValues();
   applyLang();
   bindEvents();
   setupBackToTop($("btnTop"));
   openPane(location.hash.slice(1));
-  document.body.classList.add("ready");
 }
 
 // Re-translates the static markup and everything that embeds translated text.
@@ -39,6 +44,91 @@ function applyLang() {
   updateBadges();
   updatePreview();
   validateSubfolder();
+  paintSwatches();
+}
+
+// ── Appearance ───────────────────────────────────────────
+
+function liveLook() {
+  return appearanceFromSettings({
+    theme: state.theme, language: state.lang, themeColor: state.color,
+    customColor: state.customColor, fontSize: state.fontSize, systemFont: state.systemFont
+  }, autoSeed);
+}
+
+function applyLook(animated) {
+  const look = liveLook();
+  (animated ? applyAppearanceAnimated : applyAppearance)(look);
+  saveAppearance(look);
+  paintSwatches();
+}
+
+const SWATCH_NAMES = { auto: "colorAuto", custom: "colorCustom" };
+THEME_PRESETS.forEach(p => { SWATCH_NAMES[p.id] = "color" + p.id[0].toUpperCase() + p.id.slice(1); });
+
+function buildSwatches() {
+  const box = $("swatches");
+  const mk = (id, extraClass) => {
+    const b = document.createElement("button");
+    b.className = "swatch " + (extraClass || "");
+    b.dataset.color = id;
+    b.setAttribute("role", "radio");
+    b.innerHTML = '<span class="tick">' + icon("check", 24) + "</span>";
+    return b;
+  };
+  THEME_PRESETS.forEach(p => box.appendChild(mk(p.id)));
+
+  const auto = mk("auto", "auto");
+  auto.insertAdjacentHTML("afterbegin", '<span class="glyph">' + icon("sparkles", 24) + "</span>");
+  box.appendChild(auto);
+
+  const custom = mk("custom");
+  custom.insertAdjacentHTML("afterbegin", '<span class="glyph">' + icon("palette", 24) + "</span>");
+  const picker = document.createElement("input");
+  picker.type = "color";
+  picker.tabIndex = -1;
+  custom.appendChild(picker);
+  box.appendChild(custom);
+
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest(".swatch");
+    if (!b || e.target === picker) return;
+    state.color = b.dataset.color;
+    applyLook(true);
+    scheduleSave();
+  });
+  picker.addEventListener("input", () => {
+    state.color = "custom";
+    state.customColor = picker.value.toUpperCase();
+    applyLook(false); // no cross-fade while dragging
+    scheduleSave();
+  });
+}
+
+function paintSwatches() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  document.querySelectorAll(".swatch").forEach(b => {
+    const id = b.dataset.color;
+    if (id === "auto") {
+      const pal = buildPalette(autoSeed || DEFAULT_SEED, dark, "tonal");
+      b.style.setProperty("--a1", pal["--md-primary"]);
+      b.style.setProperty("--a2", pal["--md-tertiary"]);
+      b.style.setProperty("--a3", pal["--md-secondary"]);
+    } else {
+      // The swatch is the seed color itself, so it shows the hue you are choosing.
+      const seed = id === "custom" ? state.customColor : THEME_PRESETS.find(p => p.id === id).hex;
+      b.style.setProperty("--sw", seed);
+      b.style.setProperty("--on-sw", readableOn(seed));
+      b.style.setProperty("--ring", dark ? "#FFFFFF" : "#1B1B1F");
+    }
+    b.setAttribute("aria-checked", String(state.color === id));
+    const label = t[SWATCH_NAMES[id]] || id;
+    b.title = id === "auto" ? `${label} · ${t.colorAutoHint}` : label;
+    b.setAttribute("aria-label", label);
+    if (id === "custom") b.querySelector("input").value = state.customColor.toLowerCase();
+  });
+  $("swatchHint").textContent = state.color === "auto" ? t.colorAutoHint
+    : (t[SWATCH_NAMES[state.color]] || "") + (state.color === "custom" ? " · " + state.customColor : "");
 }
 
 function loadValues() {
@@ -55,6 +145,8 @@ function loadValues() {
   setSegment("themeSegment", state.theme);
   setSegment("langSegment", state.lang);
   setSegment("conflictSegment", state.conflict);
+  setSegment("sizeSegment", state.fontSize);
+  $("systemFont").checked = state.systemFont;
   applyModeUI();
 }
 
@@ -115,29 +207,12 @@ function validateSubfolder() {
 
 function updatePreview() {
   const template = $("filenameTemplate").value || "{original}";
-  const subfolder = $("saveSubfolder").value.trim();
-
-  const now = new Date();
-  const pad = n => String(n).padStart(2, "0");
-  const date = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
-  const time = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-
-  const name = template
-    .replace("{original}", "photo_sunset")
-    .replace("{date}", date)
-    .replace("{time}", time)
-    .replace("{datetime}", `${date}_${time}`)
-    .replace(/[<>:"/\\|?*]/g, "_") || "image";
-
+  const name = buildFilenameOnly("https://example.com/photo_sunset.png", { filenameTemplate: template }, "jpg");
+  const folder = sanitizeFolderPath($("saveSubfolder").value);
   let preview;
-  if (state.mode === "ask") {
-    preview = `Save As → ${name}.jpg`;
-  } else if (state.mode === "subfolder" && subfolder) {
-    const folder = sanitizeFolderPath(subfolder);
-    preview = folder ? `Downloads/${folder}/${name}.jpg` : `Downloads/${name}.jpg`;
-  } else {
-    preview = `Downloads/${name}.jpg`;
-  }
+  if (state.mode === "ask") preview = `Save As → ${name}`;
+  else if (state.mode === "subfolder" && folder) preview = `Downloads/${folder}/${name}`;
+  else preview = `Downloads/${name}`;
   $("previewValue").textContent = preview;
 }
 
@@ -150,16 +225,21 @@ function scheduleSave() {
 }
 
 async function saveSettings() {
-  // Don't persist a folder name Windows would reject.
-  if (state.mode === "subfolder" && !validateSubfolder()) return;
+  // Never persist a folder name Windows would reject — keep the last good one,
+  // but still save everything else.
+  const folderOk = validateSubfolder();
 
   const next = {
     quality:          parseInt($("quality").value, 10),
     saveMode:         state.mode,
-    saveSubfolder:    $("saveSubfolder").value.trim(),
+    saveSubfolder:    folderOk ? $("saveSubfolder").value.trim() : (current.saveSubfolder || ""),
     filenameTemplate: $("filenameTemplate").value.trim() || "{original}",
     conflictAction:   state.conflict,
     theme:            state.theme,
+    themeColor:       state.color,
+    customColor:      state.customColor,
+    fontSize:         state.fontSize,
+    systemFont:       state.systemFont,
     language:         state.lang,
     showNotification: $("showNotification").checked,
     convertWebp:      $("convertWebp").checked,
@@ -171,7 +251,6 @@ async function saveSettings() {
 
   await chrome.storage.sync.set(next);
   current = { ...current, ...next };
-  cachePrefs(current);
   showSnackbar(t.saved);
 }
 
@@ -233,9 +312,23 @@ function bindEvents() {
     b.addEventListener("click", () => {
       state.theme = b.dataset.val;
       setSegment("themeSegment", state.theme);
-      applyTheme(state.theme);
+      applyLook(true);
       scheduleSave();
     }));
+
+  // Text size + font
+  $("sizeSegment").querySelectorAll("button").forEach(b =>
+    b.addEventListener("click", () => {
+      state.fontSize = b.dataset.val;
+      setSegment("sizeSegment", state.fontSize);
+      applyLook(false);
+      scheduleSave();
+    }));
+  $("systemFont").addEventListener("change", () => {
+    state.systemFont = $("systemFont").checked;
+    applyLook(false);
+    scheduleSave();
+  });
 
   // Language — takes effect immediately
   $("langSegment").querySelectorAll("button").forEach(b =>
@@ -244,6 +337,7 @@ function bindEvents() {
       setSegment("langSegment", state.lang);
       t = I18N[resolveLang(state.lang)];
       applyLang();
+      saveAppearance(liveLook());
       scheduleSave();
     }));
 }

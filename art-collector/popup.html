@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="shared.css">
   <link rel="stylesheet" href="popup.css">
+  <script src="vendor/mcu.js"></script>
+  <script src="theme.js"></script>
 </head>
 <body>
   <!-- Top app bar -->
@@ -27,10 +29,10 @@
       <input id="search" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="searchPlaceholder">
       <button class="icon-btn search-clear state" id="searchClear" hidden data-i18n-title="clearSearch"><i data-icon="x" data-size="20"></i></button>
     </div>
-    <div class="seg view-seg" role="group">
-      <button id="viewGrid" aria-pressed="true" data-i18n-title="gridView"><i data-icon="layout-grid" data-size="22"></i></button>
-      <button id="viewList" aria-pressed="false" data-i18n-title="listView"><i data-icon="list" data-size="22"></i></button>
-    </div>
+    <button class="icon-btn tonal lg state view-toggle" id="btnView" data-mode="grid">
+      <i data-icon="list" data-size="24" class="vi-list"></i>
+      <i data-icon="layout-grid" data-size="24" class="vi-grid"></i>
+    </button>
   </div>
 
   <!-- Format chips + logo toggle -->

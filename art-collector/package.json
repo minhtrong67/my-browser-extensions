@@ -1,0 +1,15 @@
+{
+  "name": "art-collector",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Art Collector — bulk image downloader for Chrome (Material 3 Expressive).",
+  "license": "MIT",
+  "author": "minhtrong67",
+  "scripts": {
+    "vendor": "esbuild tools/vendor-entry.js --bundle --minify --format=iife --target=chrome120 --outfile=vendor/mcu.js"
+  },
+  "devDependencies": {
+    "@material/material-color-utilities": "0.3.0",
+    "esbuild": "^0.25.0"
+  }
+}

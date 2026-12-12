@@ -1,6 +1,5 @@
 /* tokens.css — Material 3 Expressive design tokens for Art Collector.
-   Colors are generated from seed #6A4CFF (Vibrant scheme) with
-   @material/material-color-utilities. Font: Roboto Flex, bundled locally. */
+   Font: Roboto Flex (the M3 Expressive typeface), bundled locally. */
 
 @font-face {
   font-family: "Roboto Flex";
@@ -27,88 +26,15 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* ── Color roles (generated) ───────────────────────────── */
-:root {
-  --md-primary: #592dff;
-  --md-on-primary: #ffffff;
-  --md-primary-container: #e5deff;
-  --md-on-primary-container: #4100db;
-  --md-secondary: #67587a;
-  --md-on-secondary: #ffffff;
-  --md-secondary-container: #eedcff;
-  --md-on-secondary-container: #4f4061;
-  --md-tertiary: #74527e;
-  --md-on-tertiary: #ffffff;
-  --md-tertiary-container: #fad7ff;
-  --md-on-tertiary-container: #5b3a65;
-  --md-error: #ba1a1a;
-  --md-on-error: #ffffff;
-  --md-error-container: #ffdad6;
-  --md-on-error-container: #93000a;
-  --md-surface: #fcf8ff;
-  --md-on-surface: #1c1a25;
-  --md-surface-variant: #e5e0f2;
-  --md-on-surface-variant: #474553;
-  --md-surface-dim: #ddd8e6;
-  --md-surface-bright: #fcf8ff;
-  --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #f7f1ff;
-  --md-surface-container: #f1ebfa;
-  --md-surface-container-high: #ebe6f5;
-  --md-surface-container-highest: #e5e0ef;
-  --md-outline: #787585;
-  --md-outline-variant: #c9c4d6;
-  --md-inverse-surface: #312f3a;
-  --md-inverse-on-surface: #f4eefd;
-  --md-inverse-primary: #c8bfff;
-  --md-scrim: #000000;
-  --md-shadow: #000000;
-  --md-surface-tint: #592dff;
-}
-
-[data-theme="dark"] {
-  --md-primary: #c8bfff;
-  --md-on-primary: #2c009d;
-  --md-primary-container: #4100db;
-  --md-on-primary-container: #e5deff;
-  --md-secondary: #d2bfe7;
-  --md-on-secondary: #382a4a;
-  --md-secondary-container: #4f4061;
-  --md-on-secondary-container: #eedcff;
-  --md-tertiary: #e2b8ec;
-  --md-on-tertiary: #43244d;
-  --md-tertiary-container: #5b3a65;
-  --md-on-tertiary-container: #fad7ff;
-  --md-error: #ffb4ab;
-  --md-on-error: #690005;
-  --md-error-container: #93000a;
-  --md-on-error-container: #ffdad6;
-  --md-surface: #14121c;
-  --md-on-surface: #e5e0ef;
-  --md-surface-variant: #474553;
-  --md-on-surface-variant: #c9c4d6;
-  --md-surface-dim: #14121c;
-  --md-surface-bright: #3a3843;
-  --md-surface-container-lowest: #0e0d17;
-  --md-surface-container-low: #1c1a25;
-  --md-surface-container: #201e29;
-  --md-surface-container-high: #2a2933;
-  --md-surface-container-highest: #35333f;
-  --md-outline: #928e9f;
-  --md-outline-variant: #474553;
-  --md-inverse-surface: #e5e0ef;
-  --md-inverse-on-surface: #312f3a;
-  --md-inverse-primary: #592dff;
-  --md-scrim: #000000;
-  --md-shadow: #000000;
-  --md-surface-tint: #c8bfff;
-}
+/* Color roles (--md-primary, --md-surface, …) are generated at runtime by theme.js
+   from the chosen seed color, so every theme uses the same Material 3 engine. */
 
 /* ── Static tokens ─────────────────────────────────────── */
 
 :root {
   color-scheme: light;
   --font: "Roboto Flex", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --fs: 1; /* text-size multiplier: small .9 · medium 1 · large 1.12 */
   --font-mono: ui-monospace, "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
 
   /* Shape scale (M3 + Expressive increased steps) */
@@ -147,6 +73,10 @@
   --fx-fast: var(--dur-fx-fast) var(--ease-fx-fast);
   --fx: var(--dur-fx) var(--ease-fx);
   --fx-slow: var(--dur-fx-slow) var(--ease-fx-slow);
+}
+
+[data-font="system"] {
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
 }
 
 [data-theme="dark"] {

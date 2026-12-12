@@ -82,11 +82,95 @@ function setupBackToTop(btn, scroller, threshold = 240) {
   return update;
 }
 
-// ── View transition (cross-fade a re-render) ─────────────
+// ── Tooltips (M3 plain tooltip, edge-aware) ──────────────
+// Any element with a `title` or `data-tip` gets one. They flip above/below and
+// stay inside the window, so they never get cut off in a corner.
 
-function withTransition(update) {
-  if (document.startViewTransition && !REDUCED_MOTION.matches) {
-    try { document.startViewTransition(update); return; } catch (_) {}
+function initTooltips() {
+  const tip = document.createElement("div");
+  tip.className = "tooltip";
+  tip.setAttribute("role", "tooltip");
+  document.body.appendChild(tip);
+  let target = null, timer = 0;
+
+  function adopt(el) {
+    if (!el.hasAttribute || !el.hasAttribute("title")) return;
+    const text = el.getAttribute("title");
+    el.removeAttribute("title"); // stops the native tooltip
+    if (!text) return;
+    el.dataset.tip = text;
+    if (!el.hasAttribute("aria-label") && !el.textContent.trim()) el.setAttribute("aria-label", text);
   }
-  update();
+  function adoptTree(root) {
+    if (root.nodeType !== 1) return;
+    adopt(root);
+    root.querySelectorAll("[title]").forEach(adopt);
+  }
+
+  function place(el) {
+    const M = 8, GAP = 8;
+    const vw = document.documentElement.clientWidth;
+    const vh = document.documentElement.clientHeight;
+    tip.style.left = "0px";
+    tip.style.top = "0px";
+    const r = el.getBoundingClientRect();
+    const t = { width: tip.offsetWidth, height: tip.offsetHeight }; // unaffected by the scale-in transform
+    let side = "bottom";
+    let top = r.bottom + GAP;
+    if (top + t.height > vh - M) { side = "top"; top = r.top - GAP - t.height; }
+    top = Math.max(M, Math.min(top, vh - M - t.height));
+    const center = r.left + r.width / 2;
+    const left = Math.max(M, Math.min(center - t.width / 2, vw - M - t.width));
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+    tip.style.transformOrigin = (center - left) + "px " + (side === "bottom" ? "0" : "100%");
+  }
+
+  function show(el) {
+    const text = el.dataset.tip;
+    if (!text || !el.isConnected) return;
+    target = el;
+    tip.textContent = text;
+    place(el);
+    tip.classList.add("show");
+  }
+  function hide() {
+    clearTimeout(timer);
+    target = null;
+    tip.classList.remove("show");
+  }
+
+  document.addEventListener("pointerover", (e) => {
+    if (e.pointerType === "touch") return;
+    const el = e.target.closest && e.target.closest("[title], [data-tip]");
+    if (!el) return;
+    adopt(el);
+    if (el === target) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => show(el), tip.classList.contains("show") ? 0 : 400);
+  });
+  document.addEventListener("pointerout", (e) => {
+    const el = e.target.closest && e.target.closest("[data-tip]");
+    if (el && !el.contains(e.relatedTarget)) hide();
+  });
+  document.addEventListener("focusin", (e) => {
+    const el = e.target.closest && e.target.closest("[title], [data-tip]");
+    if (el && e.target.matches(":focus-visible")) { adopt(el); show(el); }
+  });
+  document.addEventListener("focusout", hide);
+  document.addEventListener("pointerdown", hide);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+  document.addEventListener("scroll", hide, true);
+  window.addEventListener("blur", hide);
+  window.addEventListener("resize", hide);
+
+  // Pick up titles on elements that are rendered later (lists, i18n).
+  adoptTree(document.body);
+  new MutationObserver((records) => {
+    for (const r of records) {
+      if (r.type === "attributes") adopt(r.target);
+      else r.addedNodes.forEach(adoptTree);
+    }
+    if (target && !target.isConnected) hide();
+  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["title"] });
 }

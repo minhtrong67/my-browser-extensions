@@ -9,7 +9,6 @@ const APP_AI_ASSISTANT = "Claude Sonnet 5.5";
 
 const I18N = {
   en: {
-    appName: APP_NAME,
     appTagline: "Save images in bulk",
     appDesc: "Scan any page, pick the images you like and save them all in one go.",
     settings: "Settings",
@@ -62,6 +61,24 @@ const I18N = {
 
     // Appearance
     theme: "Theme",
+    themeColor: "Theme color",
+    colorAuto: "Auto",
+    colorAutoHint: "Matches the page you're on",
+    colorCustom: "Custom",
+    colorRed: "Red", colorDeepOrange: "Deep orange", colorOrange: "Orange", colorAmber: "Amber",
+    colorYellow: "Yellow", colorLime: "Lime", colorLightGreen: "Light green", colorGreen: "Green",
+    colorTeal: "Teal", colorCyan: "Cyan", colorLightBlue: "Light blue", colorBlue: "Blue",
+    colorIndigo: "Indigo", colorViolet: "Violet", colorPurple: "Purple", colorPink: "Pink",
+    colorBrown: "Brown", colorBlueGrey: "Blue grey",
+    sectionText: "Text",
+    fontSize: "Text size",
+    sizeSmall: "Small",
+    sizeMedium: "Medium",
+    sizeLarge: "Large",
+    systemFont: "Use system font",
+    systemFontHint: "Off uses Roboto Flex",
+    licenseLabel: "License",
+    licenseValue: "MIT · Open source",
     themeLight: "Light",
     themeDark: "Dark",
     themeSystem: "System",
@@ -74,7 +91,6 @@ const I18N = {
     aboutVersion: "Version",
     aboutAuthor: "Author",
     aboutAi: "AI assistant",
-    aboutAiValue: APP_AI_ASSISTANT,
     aboutAiHint: "Design and code",
     saved: "Saved",
     backToTop: "Back to top",
@@ -103,8 +119,6 @@ const I18N = {
     imageError: "Couldn't save",
     unknown: "Unknown",
     filterAll: "All",
-    showLogosChip: (n) => `Logos (${n})`,
-    hideLogosChip: "Hide logos",
     logoBadge: "Logo",
     noImagesTitle: "No images found",
     noImagesDesc: "Scroll the page to load more, then rescan.",
@@ -114,10 +128,8 @@ const I18N = {
     noMatchDesc: "Try a different search or filter.",
     resetFilters: "Reset filters",
     scanning: "Scanning…",
-    imageCountBadgeTitle: (n) => `${n} image${n !== 1 ? "s" : ""} found`
   },
   vi: {
-    appName: APP_NAME,
     appTagline: "Tải ảnh hàng loạt",
     appDesc: "Quét trang web, chọn ảnh bạn thích và lưu tất cả chỉ với một lần bấm.",
     settings: "Cài đặt",
@@ -166,6 +178,24 @@ const I18N = {
     minSizePx: (n) => `${n}px`,
 
     theme: "Chủ đề",
+    themeColor: "Màu chủ đề",
+    colorAuto: "Tự động",
+    colorAutoHint: "Theo màu của trang đang mở",
+    colorCustom: "Tuỳ chọn",
+    colorRed: "Đỏ", colorDeepOrange: "Cam đậm", colorOrange: "Cam", colorAmber: "Hổ phách",
+    colorYellow: "Vàng", colorLime: "Xanh chanh", colorLightGreen: "Xanh lá nhạt", colorGreen: "Xanh lá",
+    colorTeal: "Xanh ngọc", colorCyan: "Xanh lơ", colorLightBlue: "Xanh da trời", colorBlue: "Xanh dương",
+    colorIndigo: "Chàm", colorViolet: "Tím", colorPurple: "Tím sẫm", colorPink: "Hồng",
+    colorBrown: "Nâu", colorBlueGrey: "Xám xanh",
+    sectionText: "Chữ",
+    fontSize: "Cỡ chữ",
+    sizeSmall: "Nhỏ",
+    sizeMedium: "Vừa",
+    sizeLarge: "Lớn",
+    systemFont: "Dùng font hệ thống",
+    systemFontHint: "Tắt: dùng Roboto Flex",
+    licenseLabel: "Giấy phép",
+    licenseValue: "MIT · Mã nguồn mở",
     themeLight: "Sáng",
     themeDark: "Tối",
     themeSystem: "Hệ thống",
@@ -177,7 +207,6 @@ const I18N = {
     aboutVersion: "Phiên bản",
     aboutAuthor: "Tác giả",
     aboutAi: "Trợ lý AI",
-    aboutAiValue: APP_AI_ASSISTANT,
     aboutAiHint: "Thiết kế và viết mã",
     saved: "Đã lưu",
     backToTop: "Lên đầu trang",
@@ -205,8 +234,6 @@ const I18N = {
     imageError: "Không lưu được",
     unknown: "Không rõ",
     filterAll: "Tất cả",
-    showLogosChip: (n) => `Logo (${n})`,
-    hideLogosChip: "Ẩn logo",
     logoBadge: "Logo",
     noImagesTitle: "Không tìm thấy ảnh",
     noImagesDesc: "Hãy cuộn trang để tải thêm ảnh rồi quét lại.",
@@ -216,7 +243,6 @@ const I18N = {
     noMatchDesc: "Thử tìm kiếm hoặc bộ lọc khác.",
     resetFilters: "Đặt lại bộ lọc",
     scanning: "Đang quét…",
-    imageCountBadgeTitle: (n) => `Tìm thấy ${n} ảnh`
   }
 };
 
@@ -229,6 +255,10 @@ const DEFAULT_SETTINGS = {
   filenameTemplate: "{original}",
   conflictAction: "uniquify",
   theme: "system",
+  themeColor: "violet",     // preset id | "auto" (Material You) | "custom"
+  customColor: "#6A4CFF",
+  fontSize: "medium",       // "small" | "medium" | "large"
+  systemFont: false,        // false = Roboto Flex (M3 Expressive), true = system font
   language: "system",
   showNotification: true,
   convertWebp: true,
@@ -239,32 +269,8 @@ const DEFAULT_SETTINGS = {
   viewMode: "grid"
 };
 
-const CACHE_KEY = "artcollector_cache";
-
-// Cache a lightweight copy locally so theme/lang can be applied instantly on
-// the next open (no flash of the wrong theme while storage.sync resolves).
-function cachePrefs(settings) {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({
-      theme: settings.theme,
-      language: settings.language
-    }));
-  } catch (_) {}
-}
-
-async function getSettings() {
-  const settings = await chrome.storage.sync.get(DEFAULT_SETTINGS);
-  cachePrefs(settings);
-  return settings;
-}
-
-// Synchronous read of the cache, for first paint.
-function getCachedThemePrefs() {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (_) {}
-  return { theme: "system", language: "system" };
+function getSettings() {
+  return chrome.storage.sync.get(DEFAULT_SETTINGS);
 }
 
 async function getLang(settings) {
@@ -293,20 +299,6 @@ function applyI18n(root, dict) {
     const v = dict[el.dataset.i18nTitle];
     if (typeof v === "string") { el.title = v; el.setAttribute("aria-label", v); }
   });
-}
-
-let _themeMedia = null;
-function applyTheme(theme) {
-  const root = document.documentElement;
-  root.setAttribute("data-theme-mode", theme);
-  if (!_themeMedia) {
-    _themeMedia = window.matchMedia("(prefers-color-scheme: dark)");
-    _themeMedia.addEventListener("change", () => {
-      if (root.getAttribute("data-theme-mode") === "system") applyTheme("system");
-    });
-  }
-  const dark = theme === "dark" || (theme !== "light" && _themeMedia.matches);
-  root.setAttribute("data-theme", dark ? "dark" : "light");
 }
 
 // Removes characters that are invalid in Windows folder names, trims
@@ -370,7 +362,8 @@ function buildFilenameOnly(srcUrl, settings, finalExt) {
   try {
     const url = new URL(srcUrl);
     const parts = url.pathname.split("/").filter(Boolean);
-    const last = parts[parts.length - 1] || "image";
+    let last = parts[parts.length - 1] || "image";
+    try { last = decodeURIComponent(last); } catch (_) {}
     name = last.replace(/\.[^.]+$/, "") || "image";
     name = name.replace(/[<>:"/\\|?*]/g, "_").substring(0, 100);
   } catch (_) {}
@@ -381,10 +374,10 @@ function buildFilenameOnly(srcUrl, settings, finalExt) {
   const time = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
 
   let filename = (settings.filenameTemplate || "{original}")
-    .replace("{original}", name)
-    .replace("{date}", date)
-    .replace("{time}", time)
-    .replace("{datetime}", `${date}_${time}`);
+    .replaceAll("{datetime}", `${date}_${time}`)
+    .replaceAll("{original}", name)
+    .replaceAll("{date}", date)
+    .replaceAll("{time}", time);
 
   const ext = finalExt || "jpg";
   return filename.replace(/[<>:"/\\|?*]/g, "_") + "." + ext;

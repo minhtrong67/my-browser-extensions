@@ -1,125 +1,170 @@
 <div align="center">
 
-<img src="icons/logo.svg" width="112" alt="Art Collector logo">
+<img src="screenshots/banner.png" alt="Art Collector — scan a page, pick images, save them all" width="100%">
 
-# Art Collector
+<br>
 
-**Scan any web page, pick the images you like, and save them all in one go.**
+[![Open Source](https://img.shields.io/badge/Open%20Source-100%25-592DFF?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-592DFF?style=for-the-badge)](LICENSE)
+[![Manifest V3](https://img.shields.io/badge/Manifest-V3-592DFF?style=for-the-badge&logo=googlechrome&logoColor=white)](manifest.json)
+[![Chrome 120+](https://img.shields.io/badge/Chrome-120%2B-592DFF?style=for-the-badge&logo=googlechrome&logoColor=white)](#installation)
 
-A Chrome extension built with [Material 3 Expressive](https://m3.material.io/) — no accounts, no tracking, no remote code.
+**A free, open-source Chrome extension that finds every image on a page and saves them in one click.**  
+Designed with [Material 3 Expressive](https://m3.material.io/). No accounts. No tracking. Everything stays on your device.
 
-![Manifest V3](https://img.shields.io/badge/Manifest-V3-592DFF)
-![Chrome 120+](https://img.shields.io/badge/Chrome-120%2B-592DFF)
-![License: MIT](https://img.shields.io/badge/License-MIT-592DFF)
+[Features](#-features) · [Screenshots](#-screenshots) · [Installation](#-installation) · [Settings](#-settings) · [Tech stack](#-tech-stack) · [Development](#-development) · [License](#-license)
 
 </div>
 
-## Screenshots
+---
 
-| Grid view | List view | Dark theme |
+## 📸 Screenshots
+
+<div align="center">
+
+| Grid view | List view | Dark · Teal |
 | :---: | :---: | :---: |
-| <img src="screenshots/image01.png" width="260" alt="Grid view with selected images"> | <img src="screenshots/image02.png" width="260" alt="List view"> | <img src="screenshots/image03.png" width="260" alt="Dark theme"> |
+| <img src="screenshots/image01.png" width="250" alt="Grid view with selected images"> | <img src="screenshots/image02.png" width="250" alt="List view"> | <img src="screenshots/image03.png" width="250" alt="Dark theme with teal color"> |
 
-| Settings | Settings (dark) |
-| :---: | :---: |
-| <img src="screenshots/image04.png" width="420" alt="Saving settings"> | <img src="screenshots/image05.png" width="420" alt="Image settings in dark theme"> |
+| Saving | Appearance | Dark · Orange |
+| :---: | :---: | :---: |
+| <img src="screenshots/image04.png" width="250" alt="Saving settings"> | <img src="screenshots/image05.png" width="250" alt="Appearance settings with theme colors"> | <img src="screenshots/image06.png" width="250" alt="Appearance settings, dark theme, orange"> |
 
-> Screenshots are rendered from the real UI using sample images.
+<sub>Rendered from the real UI with sample images.</sub>
 
-## Features
+</div>
 
-- **Scan and select** — finds `<img>`, CSS background and `<picture>` images; click to select, Shift+click for a range, `Ctrl/Cmd+A` for all, `Esc` to clear.
-- **Grid or list view** with format and size badges, plus a name search and per-format filters.
-- **Hide logos** — detects site logos, brand marks and favicons from file name, page position and shape. A chip reveals them on demand.
-- **Bulk save with progress** and a Cancel button, or save a single image from its tile.
-- **Convert to JPG** — optional per format (WebP, PNG, GIF) with adjustable quality.
-- **Flexible save location** — ask every time, Downloads, or a custom subfolder, with file name patterns (`{original}`, `{date}`, `{time}`, `{datetime}`) and a live preview.
-- **Right-click to save** — *Save with Art Collector* on any image.
-- **Back to top** button in the popup and the settings page.
-- **Languages** — English, Tiếng Việt, or follow the system.
-- **Themes** — light, dark, or follow the system.
-- **Private by design** — everything runs locally; fonts and icons are bundled.
+## ✨ Features
 
-## Design
+| | |
+| --- | --- |
+| 🔍 **Scan & select** | Finds `<img>`, CSS background and `<picture>` images. Click to select, <kbd>Shift</kbd>+click for a range, <kbd>Ctrl/⌘</kbd>+<kbd>A</kbd> for all, <kbd>Esc</kbd> to clear. |
+| 🗂️ **Grid or list** | One-tap view toggle, format and size badges, name search, per-format filters. |
+| 🏷️ **Hides logos** | Site logos, brand marks and icons are left out automatically (can be turned off in Settings). |
+| ⬇️ **Bulk save** | Save everything or just your selection, with live progress and a Cancel button. |
+| 🖼️ **Convert to JPG** | Optional per format (WebP, PNG, GIF) with adjustable quality. |
+| 📁 **Smart saving** | Ask each time, Downloads, or a custom folder. File name patterns with a live preview. |
+| 🖱️ **Right-click save** | *Save with Art Collector* on any image. |
+| 🎨 **Make it yours** | Light / dark / system, 18 Material theme colors, a custom color, and **Auto** (Material You style). |
+| 🔤 **Text** | Small / medium / large, or switch to your system font. |
+| 🌐 **Languages** | English, Tiếng Việt, or follow the system. |
 
-The interface follows Material 3 Expressive:
+## 🎨 Design
 
-- **Color** — tonal palette generated from seed `#6A4CFF` (Vibrant scheme), with light and dark roles.
-- **Typography** — [Roboto Flex](https://fonts.google.com/specimen/Roboto+Flex), the default type scale of M3 Expressive, bundled locally (Latin + Vietnamese).
-- **Shape** — a shared shape scale; buttons morph on press, selected tiles and list items morph rounder, lists use segmented containers.
-- **Motion** — spring-based curves for spatial changes, softer curves for color and opacity; a morphing loading indicator, wavy progress bar, and staggered entrances. Reduced-motion preferences are respected.
-- **Icons** — [Lucide](https://lucide.dev), bundled locally.
+- **Color** — full Material 3 palettes generated from a seed color. Pick a preset, any custom color, or **Auto**, which follows the page you are on.
+- **Typography** — [Roboto Flex](https://fonts.google.com/specimen/Roboto+Flex), the M3 Expressive typeface, bundled locally (Latin + Vietnamese).
+- **Shape** — buttons morph on press; selected tiles and list items morph rounder; lists use segmented containers.
+- **Motion** — spring curves for movement and shape, softer curves for color and opacity; morphing loading indicator, wavy progress bar, staggered entrances. Respects *reduce motion*.
+- **Details** — edge-aware tooltips, adaptive navigation (side rail ↔ bottom bar), icons by [Lucide](https://lucide.dev).
 
-## Installation
+## 🚀 Installation
 
 1. Download or clone this repository.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select the `art-collector` folder.
-4. Pin the extension, open any page, and click the icon.
+3. Click **Load unpacked** and choose the `art-collector` folder.
+4. Pin **Art Collector** and click it on any page.
 
-## Usage
+> Works in Chromium-based browsers 120+ (Chrome, Edge, Brave, Opera, Vivaldi).
 
-1. Open a page with images and click the **Art Collector** icon.
-2. Select images — or leave nothing selected to save everything shown.
+**Using it**
+
+1. Open a page with images and click the icon.
+2. Select images — or select none to save everything shown.
 3. Click **Save all** / **Save N**.
 
-Tip: scroll the page first so lazy-loaded images appear, then press **Rescan**.
+💡 Scroll the page first so lazy-loaded images appear, then press **Rescan**.
 
-## Settings
+## ⚙️ Settings
 
-| Section | What you can change |
+| Section | Options |
 | --- | --- |
-| **Saving** | Save location, folder name, conflict handling, file name pattern, notifications |
-| **Images** | JPG conversion per format, JPG quality, hide logos, minimum image size |
-| **Appearance** | Theme (light / dark / system), language (English / Tiếng Việt / system) |
-| **About** | Version, author, AI assistant |
+| **Saving** | Location, folder name, if-file-exists, file name pattern (`{original}` `{date}` `{time}` `{datetime}`), notifications |
+| **Images** | JPG conversion per format, JPG quality, hide logos, minimum size |
+| **Appearance** | Language, theme, theme color (presets · custom · Auto), text size, system font |
+| **About** | Version, author, AI assistant, license |
 
-Changes are saved automatically.
+Changes save automatically.
 
-## Tech stack
+## 🧰 Tech stack
 
-- Chrome Extension **Manifest V3**, service worker
-- Vanilla HTML, CSS and JavaScript — no build step, no dependencies at runtime
-- Roboto Flex (OFL) and Lucide (ISC), bundled locally
+<div align="center">
 
-## Permissions
+![Chrome Extension](https://img.shields.io/badge/Chrome%20Extension-MV3-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css&logoColor=white)
+![Material Design](https://img.shields.io/badge/Material%203-Expressive-757575?style=for-the-badge&logo=materialdesign&logoColor=white)
+![Lucide](https://img.shields.io/badge/Lucide-Icons-F56565?style=for-the-badge&logo=lucide&logoColor=white)
+![Google Fonts](https://img.shields.io/badge/Roboto%20Flex-Font-4285F4?style=for-the-badge&logo=googlefonts&logoColor=white)
+![esbuild](https://img.shields.io/badge/esbuild-Vendor%20bundle-FFCF00?style=for-the-badge&logo=esbuild&logoColor=black)
+
+</div>
+
+No framework and no build step for the extension itself. The Material color engine ([`material-color-utilities`](https://github.com/material-foundation/material-color-utilities)) is bundled once into `vendor/mcu.js`.
+
+**Permissions**
 
 | Permission | Why |
 | --- | --- |
-| `activeTab`, `scripting`, host access | Read image URLs from the current page |
+| `activeTab`, `scripting`, host access | Read image URLs from the current page; convert images to JPG |
 | `downloads` | Save files |
 | `storage` | Keep your settings |
 | `contextMenus` | Right-click *Save with Art Collector* |
 | `notifications` | Optional "saved" notification for right-click saves |
 
-## Project structure
+## 🛠️ Development
+
+```bash
+git clone <your-fork-url> && cd art-collector
+```
+
+There is nothing to build. Edit the files, then press **Reload** on the extension card in `chrome://extensions`.
+
+Only if you want to rebuild the color engine:
+
+```bash
+npm install
+npm run vendor      # → vendor/mcu.js
+```
+
+**Package for release**
+
+```bash
+zip -r art-collector.zip . -x "node_modules/*" ".git/*" "tools/*" "package*.json" "screenshots/*"
+```
+
+## 🗺️ Project structure
 
 ```
 art-collector/
 ├── manifest.json
-├── background.js        # service worker: context menu, right-click saves
-├── popup.html/.css/.js  # scan, select and save
-├── options.html/.css/.js# settings page
-├── shared.js            # i18n, settings schema, save/convert logic
-├── ui.js                # shapes, loader, snackbar, back-to-top helpers
-├── icons.js             # bundled Lucide icons
-├── tokens.css           # M3E color, shape and motion tokens
-├── shared.css           # M3E components
-├── fonts/               # Roboto Flex (variable, OFL)
-├── icons/               # logo and extension icons
+├── background.js          # service worker: saves, converts, context menu
+├── popup.html · .css · .js
+├── options.html · .css · .js
+├── shared.js              # i18n, settings, file-name logic
+├── theme.js               # palette, theme, text size, Auto color
+├── ui.js                  # shapes, loader, tooltips, snackbar, back-to-top
+├── icons.js               # bundled Lucide icons
+├── tokens.css · shared.css
+├── vendor/mcu.js          # Material color engine (bundled)
+├── fonts/                 # Roboto Flex (OFL)
+├── icons/                 # logo + extension icons
+├── tools/ · package.json  # vendor build
 └── screenshots/
 ```
 
-## Development
+## 🤝 Contributing
 
-There is nothing to build. Edit the files, then press **Reload** on the extension card in `chrome://extensions`.
+This project is fully open source — issues, ideas and pull requests are welcome. Fork it, change it, ship your own version.
 
-To regenerate colors, create a scheme from a new seed with `@material/material-color-utilities` and replace the `--md-*` roles in `tokens.css`.
+## 👤 Credits
 
-## Credits
+|  |  |
+| --- | --- |
+| **Author** | minhtrong67 |
+| **AI assistant** | Claude Sonnet 5.5 · Anthropic |
 
-Author: **minhtrong67** · AI assistant: **Claude Sonnet 5.5** (Anthropic)
+## 📄 License
 
-## License
-
-[MIT](LICENSE) © 2026 minhtrong67. Roboto Flex is licensed under the [SIL Open Font License](fonts/OFL.txt).
+Released under the [MIT License](LICENSE) © 2026 minhtrong67.  
+Roboto Flex: [SIL Open Font License](fonts/OFL.txt) · Lucide: ISC · Material Color Utilities: Apache-2.0.

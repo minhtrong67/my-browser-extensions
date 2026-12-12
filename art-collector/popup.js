@@ -7,7 +7,6 @@ let images = [];              // everything found on the current tab
 let selected = new Set();     // indices into `images`
 let activeFilter = "all";     // "all" or an extension badge like "PNG"
 let query = "";               // name filter from the search box
-let showLogos = false;        // true = user revealed logos hidden by the setting
 let viewMode = "grid";        // "grid" | "list"
 let busy = false;             // a bulk save is running
 let cancelRequested = false;
@@ -18,14 +17,16 @@ let updateTopButton = () => {};
 const $ = (id) => document.getElementById(id);
 
 async function init() {
-  // Paint in the last-known theme straight away, before storage resolves.
-  applyTheme(getCachedThemePrefs().theme);
+  // theme.js already painted the last-known look; storage only confirms it.
+  initTooltips();
   mountLoader($("loader"));
   showState("loading");
 
   settings = await getSettings();
   t = I18N[await getLang(settings)];
-  applyTheme(settings.theme);
+  const look = appearanceFromSettings(settings, await getAutoSeed());
+  applyAppearance(look);
+  saveAppearance(look);
   viewMode = settings.viewMode === "list" ? "list" : "grid";
   document.documentElement.lang = resolveLang(settings.language);
 
@@ -33,7 +34,17 @@ async function init() {
   updateViewToggle();
   bindEvents();
   updateTopButton = setupBackToTop($("btnTop"), $("content"));
+  if (settings.themeColor === "auto") refreshAutoColor(look.seed);
   await loadImages();
+}
+
+// Auto theme color: follow the page that is open (Material You style).
+async function refreshAutoColor(currentSeed) {
+  const seed = await sampleSeedFromTab();
+  if (!seed || seed.toLowerCase() === String(currentSeed).toLowerCase()) return;
+  const next = appearanceFromSettings(settings, seed);
+  applyAppearanceAnimated(next);
+  saveAppearance(next);
 }
 
 // ── Scanning ─────────────────────────────────────────────
@@ -57,7 +68,6 @@ async function loadImages() {
   query = "";
   $("search").value = "";
   $("searchClear").hidden = true;
-  showLogos = false;
   lastToggled = null;
   showState("loading");
 
@@ -70,7 +80,7 @@ async function loadImages() {
     images = (results?.[0]?.result || []).filter(i => i?.src);
     sortImagesBySize(images);
     updateBadge(tab.id, pool().length);
-    if (images.length === 0) {
+    if (pool().length === 0) {
       showEmpty({ icon: "image-off", title: t.noImagesTitle, desc: t.noImagesDesc,
                   action: { label: t.rescan, icon: "rotate-cw", fn: rescan } });
     } else {
@@ -113,24 +123,12 @@ async function rescan() {
 }
 
 // ── Logo filter ──────────────────────────────────────────
-// `img.isLogo` is decided inside the page (see collectPageImages). Here we only
-// decide what to do with it: hide it, or show it because the user asked to.
+// `img.isLogo` is decided inside the page (see collectPageImages). When the
+// "Hide logos" setting is on (default) they are simply left out of the list.
 
-function isHiddenLogo(img) {
-  return !!settings.hideLogos && !showLogos && !!img.isLogo;
-}
-function logoCount() {
-  return settings.hideLogos ? images.filter(i => i.isLogo).length : 0;
-}
-// Every image not currently hidden as a logo, keeping its index into `images`.
+// Every image that is not a hidden logo, keeping its index into `images`.
 function pool() {
-  return images.map((img, i) => ({ img, i })).filter(({ img }) => !isHiddenLogo(img));
-}
-function toggleLogos() {
-  showLogos = !showLogos;
-  selected.clear(); // no "selected but hidden" items
-  withTransition(() => { renderFilterChips(); renderList(); });
-  $("content").scrollTop = 0;
+  return images.map((img, i) => ({ img, i })).filter(({ img }) => !(settings.hideLogos && img.isLogo));
 }
 
 // Injected into the page, so it must be fully self-contained (no references
@@ -312,17 +310,13 @@ function renderFilterChips() {
   // The active format may only have existed among logos that just got hidden.
   if (activeFilter !== "all" && !counts.has(activeFilter)) activeFilter = "all";
 
-  const logoN = logoCount();
   const showFormats = exts.length > 1;
-  if (!showFormats && logoN === 0) { row.hidden = true; row.replaceChildren(); return; }
+  if (!showFormats) { row.hidden = true; row.replaceChildren(); return; }
 
   const wanted = [];
   if (showFormats) {
     wanted.push({ key: "all", label: `${t.filterAll} (${pool().length})`, on: activeFilter === "all", fn: () => setFilter("all") });
     exts.forEach(ext => wanted.push({ key: ext, label: `${ext} (${counts.get(ext)})`, on: activeFilter === ext, fn: () => setFilter(ext) }));
-  }
-  if (logoN > 0) {
-    wanted.push({ key: "@logos", label: showLogos ? t.hideLogosChip : t.showLogosChip(logoN), on: showLogos, fn: toggleLogos });
   }
 
   row.hidden = false;
@@ -341,8 +335,8 @@ function renderFilterChips() {
 function setFilter(filter) {
   activeFilter = filter;
   selected.clear();
-  withTransition(() => { renderFilterChips(); renderList(); });
-  $("content").scrollTop = 0;
+  renderFilterChips();
+  swapList();
 }
 
 function visibleImages() {
@@ -357,7 +351,7 @@ function visibleImages() {
 // ── Rendering ────────────────────────────────────────────
 
 // mode "enter" plays the staggered entrance (after a scan); anything else
-// swaps the content instantly (callers wrap it in withTransition when needed).
+// swaps the content instantly (user-driven changes go through swapList).
 function renderList(mode) {
   const list = $("imageList");
   const vis = visibleImages();
@@ -381,6 +375,7 @@ function renderList(mode) {
     frag.appendChild(el);
   });
   list.appendChild(frag);
+  list.querySelectorAll("img").forEach(markReady);
   updateFooter();
   updateTopButton();
 }
@@ -396,9 +391,13 @@ function resetFilters() {
   $("search").value = "";
   $("searchClear").hidden = true;
   activeFilter = "all";
-  if (pool().length === 0) showLogos = true; // everything was a hidden logo
   renderFilterChips();
   renderList("enter");
+}
+
+// Thumbnails fade in once decoded instead of popping in.
+function markReady(im) {
+  if (im.complete && im.naturalWidth) im.classList.add("ready");
 }
 
 function thumbMarkup(img) {
@@ -567,57 +566,13 @@ async function runSave(targets) {
   else if (settings.saveMode !== "ask") showSnackbar(t.savedN(ok), "success");
 }
 
+// Saving is done by the service worker (background.js) so the popup and the
+// right-click menu always name, convert and place files the same way.
 async function doSave(srcUrl) {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  const openSaveAs = settings.saveMode === "ask";
-
-  const ext = getExtFromUrl(srcUrl);
-  const convert = shouldConvertExt(ext, settings);
-  const finalExt = convert ? "jpg" : ext;
-
-  let dataUrl = null;
-  if (convert) {
-    try {
-      const res = await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        func: convertToJpg,
-        args: [srcUrl, settings.quality]
-      });
-      dataUrl = res?.[0]?.result || null;
-    } catch (_) {}
-  }
-
-  const filename = buildDownloadPath(srcUrl, settings, finalExt);
-
-  await chrome.downloads.download({
-    url: dataUrl || srcUrl,
-    filename: dataUrl && !openSaveAs ? filename : undefined,
-    conflictAction: openSaveAs ? undefined : settings.conflictAction,
-    saveAs: openSaveAs
-  });
+  const res = await chrome.runtime.sendMessage({ type: "SAVE_IMAGE", url: srcUrl, tabId: tab && tab.id });
+  if (!res || !res.ok) throw new Error((res && res.error) || "Save failed");
 }
-
-function convertToJpg(srcUrl, quality) {
-  return new Promise(resolve => {
-    function convert(img) {
-      try {
-        const c = document.createElement('canvas');
-        c.width  = img.naturalWidth  || img.width  || 1;
-        c.height = img.naturalHeight || img.height || 1;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.drawImage(img, 0, 0);
-        resolve(c.toDataURL('image/jpeg', (quality || 92) / 100));
-      } catch (_) { resolve(null); }
-    }
-    const i1 = new Image(); i1.crossOrigin = 'anonymous';
-    i1.onload = () => convert(i1);
-    i1.onerror = () => { const i2 = new Image(); i2.onload = () => convert(i2); i2.onerror = () => resolve(null); i2.src = srcUrl; };
-    i1.src = srcUrl;
-  });
-}
-
 
 function getFileName(src) {
   try {
@@ -632,9 +587,13 @@ function esc(s) {
 
 // ── View switch, search, events ──────────────────────────
 
+// One toggle button: it shows (and names) the view you will switch to.
 function updateViewToggle() {
-  $("viewGrid").setAttribute("aria-pressed", String(viewMode === "grid"));
-  $("viewList").setAttribute("aria-pressed", String(viewMode === "list"));
+  const btn = $("btnView");
+  btn.dataset.mode = viewMode;
+  const label = viewMode === "grid" ? t.listView : t.gridView;
+  btn.title = label;
+  btn.setAttribute("aria-label", label);
 }
 
 function setViewMode(mode) {
@@ -643,7 +602,20 @@ function setViewMode(mode) {
   settings.viewMode = mode;
   chrome.storage.sync.set({ viewMode: mode });
   updateViewToggle();
-  withTransition(() => renderList());
+  swapList();
+}
+
+// Fade the old content out, then play the staggered entrance of the new one.
+// A plain CSS animation inside the list only — nothing can paint over the
+// toolbar or the action bar (a View Transition would).
+let _swapTimer = 0;
+function swapList() {
+  const list = $("imageList");
+  const go = () => { renderList("enter"); $("content").scrollTop = 0; updateTopButton(); };
+  clearTimeout(_swapTimer);
+  if (REDUCED_MOTION.matches || list.hidden) { go(); return; }
+  list.classList.add("leaving");
+  _swapTimer = setTimeout(go, 120);
 }
 
 function clearSearch() {
@@ -656,8 +628,7 @@ function clearSearch() {
 function bindEvents() {
   $("btnSettings").addEventListener("click", () => chrome.runtime.openOptionsPage());
   $("btnRescan").addEventListener("click", rescan);
-  $("viewGrid").addEventListener("click", () => setViewMode("grid"));
-  $("viewList").addEventListener("click", () => setViewMode("list"));
+  $("btnView").addEventListener("click", () => setViewMode(viewMode === "grid" ? "list" : "grid"));
 
   $("search").addEventListener("input", (e) => {
     query = e.target.value;
@@ -677,6 +648,7 @@ function bindEvents() {
 
   // One listener for every tile/row: select on click, save on the download button.
   const list = $("imageList");
+  list.addEventListener("load", (e) => { if (e.target.tagName === "IMG") e.target.classList.add("ready"); }, true);
   list.addEventListener("click", (e) => {
     const item = e.target.closest("[data-index]");
     if (!item) return;

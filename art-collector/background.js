@@ -1,12 +1,9 @@
-// background.js — Service Worker
+// background.js — service worker.
 //
-// Classic (non-module) service worker, so it can importScripts() the exact
-// same shared.js used by popup.js/options.js — this is what guarantees the
-// right-click menu and the popup's bulk-save always agree on "does this
-// image get converted to JPG, or downloaded as-is?" (see shouldConvertExt
-// in shared.js). Previously this file carried its own duplicated copy of
-// the filename/folder helpers, which is exactly how the convert-toggle bug
-// slipped in: the popup and the context menu quietly drifted apart.
+// The ONE place that turns an image URL into a downloaded file. Both the
+// right-click menu and the popup (via the SAVE_IMAGE message) go through
+// processImage(), so naming, folders and JPG conversion can never differ
+// between the two entry points. Settings logic lives in shared.js.
 importScripts("shared.js");
 
 chrome.runtime.onInstalled.addListener(async () => {
@@ -15,9 +12,7 @@ chrome.runtime.onInstalled.addListener(async () => {
   createContextMenu();
 });
 
-chrome.runtime.onStartup.addListener(() => {
-  createContextMenu();
-});
+chrome.runtime.onStartup.addListener(createContextMenu);
 
 function createContextMenu() {
   chrome.contextMenus.removeAll(() => {
@@ -29,70 +24,56 @@ function createContextMenu() {
   });
 }
 
-chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === "saveWithArtCollector" && info.srcUrl) {
-    await processImage(info.srcUrl, tab);
+    processImage(info.srcUrl, tab && tab.id, true).catch((err) => console.error("save failed:", err));
   }
 });
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type === "SAVE_IMAGE") {
-    processImage(message.url, null, message.saveAs).then(result => {
-      sendResponse({ success: true, result });
-    }).catch(err => {
-      sendResponse({ success: false, error: err.message });
-    });
-    return true;
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message && message.type === "SAVE_IMAGE") {
+    processImage(message.url, message.tabId, false)
+      .then(() => sendResponse({ ok: true }))
+      .catch((err) => sendResponse({ ok: false, error: String(err && err.message || err) }));
+    return true; // async response
   }
 });
 
-async function processImage(srcUrl, tab, forceSaveAs) {
-  const settings = await chrome.storage.sync.get(DEFAULT_SETTINGS);
+async function processImage(srcUrl, tabId, notify) {
+  const settings = await getSettings();
+  const openSaveAs = settings.saveMode === "ask";
+  if (tabId == null) tabId = (await getActiveTab())?.id;
 
-  // saveAs dialog: always open when mode is "ask", or when explicitly forced
-  const openSaveAs = forceSaveAs || settings.saveMode === "ask";
-
-  const tabId = tab ? tab.id : (await getActiveTab())?.id;
-  if (!tabId) return;
-
+  // Convert to JPG when the settings ask for it. If the page won't let us read
+  // the pixels (no CORS), the original file is saved instead — in its own format.
   const ext = getExtFromUrl(srcUrl);
-  const convert = shouldConvertExt(ext, settings);
-  const finalExt = convert ? "jpg" : ext;
-
-  let dataUrl = null;
-  if (convert) {
-    try {
-      const result = await chrome.scripting.executeScript({
-        target: { tabId },
-        func: fetchImageAsDataURL,
-        args: [srcUrl, settings.quality]
-      });
-      dataUrl = result?.[0]?.result || null;
-    } catch (_) {}
+  let converted = null;
+  if (tabId != null && shouldConvertExt(ext, settings)) {
+    converted = await convertInTab(tabId, srcUrl, settings.quality);
   }
-
-  const filename = buildDownloadPath(srcUrl, settings, finalExt);
+  const finalExt = converted ? "jpg" : ext;
+  const filename = finalExt === "unknown" ? undefined : buildDownloadPath(srcUrl, settings, finalExt);
+  const url = converted || srcUrl;
+  const base = {
+    url,
+    conflictAction: openSaveAs ? undefined : settings.conflictAction,
+    saveAs: openSaveAs
+  };
 
   try {
-    await chrome.downloads.download({
-      url: dataUrl || srcUrl,
-      filename: dataUrl ? filename : undefined,
-      conflictAction: openSaveAs ? undefined : settings.conflictAction,
-      saveAs: openSaveAs
-    });
-
-    if (!openSaveAs && settings.showNotification) {
-      chrome.notifications?.create({
-        type: "basic",
-        iconUrl: "icons/icon48.png",
-        title: APP_NAME,
-        message: `Saved: ${filename.split("/").pop()}`
-      });
-    }
+    await chrome.downloads.download({ ...base, filename });
   } catch (err) {
-    console.error("download error:", err);
-    // Fallback without filename
-    chrome.downloads.download({ url: srcUrl, saveAs: openSaveAs });
+    if (!filename) throw err;
+    await chrome.downloads.download({ url, saveAs: openSaveAs }); // retry with the browser's own name
+  }
+
+  if (notify && !openSaveAs && settings.showNotification) {
+    chrome.notifications.create({
+      type: "basic",
+      iconUrl: "icons/icon48.png",
+      title: APP_NAME,
+      message: (filename || srcUrl).split("/").pop()
+    });
   }
 }
 
@@ -101,32 +82,49 @@ async function getActiveTab() {
   return tab;
 }
 
-// Injected into page context. Only ever called when shouldConvertExt() has
-// already decided this image needs converting.
-function fetchImageAsDataURL(srcUrl, quality) {
+async function convertInTab(tabId, srcUrl, quality) {
+  try {
+    const res = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: convertToJpgBlobUrl,
+      args: [srcUrl, quality]
+    });
+    return res?.[0]?.result || null;
+  } catch (_) {
+    return null;
+  }
+}
+
+// Runs inside the page. Returns a blob: URL of the JPG (no size limit, unlike a
+// data: URL), or null when the image can't be read.
+function convertToJpgBlobUrl(srcUrl, quality) {
   return new Promise((resolve) => {
-    function tryConvert(img) {
+    function encode(img) {
       try {
         const canvas = document.createElement("canvas");
-        canvas.width  = img.naturalWidth  || img.width  || 1;
+        canvas.width = img.naturalWidth || img.width || 1;
         canvas.height = img.naturalHeight || img.height || 1;
         const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = "#ffffff"; // JPG has no transparency
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0);
-        resolve(canvas.toDataURL("image/jpeg", (quality || 92) / 100));
+        canvas.toBlob((blob) => {
+          if (!blob) return resolve(null);
+          const url = URL.createObjectURL(blob);
+          setTimeout(() => URL.revokeObjectURL(url), 5 * 60 * 1000);
+          resolve(url);
+        }, "image/jpeg", (quality || 92) / 100);
       } catch (_) { resolve(null); }
     }
-
-    const img1 = new Image();
-    img1.crossOrigin = "anonymous";
-    img1.onload = () => tryConvert(img1);
-    img1.onerror = () => {
-      const img2 = new Image();
-      img2.onload = () => tryConvert(img2);
-      img2.onerror = () => resolve(null);
-      img2.src = srcUrl;
+    const withCors = new Image();
+    withCors.crossOrigin = "anonymous";
+    withCors.onload = () => encode(withCors);
+    withCors.onerror = () => {
+      const plain = new Image();
+      plain.onload = () => encode(plain);
+      plain.onerror = () => resolve(null);
+      plain.src = srcUrl;
     };
-    img1.src = srcUrl;
+    withCors.src = srcUrl;
   });
 }
