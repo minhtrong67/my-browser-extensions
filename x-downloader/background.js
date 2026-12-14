@@ -40,18 +40,28 @@ chrome.storage.local.get('unread').then((r) => updateBadge(r.unread || 0)).catch
 
 // ---------- theo dõi lượt tải (lưu ở storage.session để sống sót khi service worker ngủ) ----------
 const getDl = async () => (await chrome.storage.session.get('dl')).dl || {};
-const setDl = (dl) => chrome.storage.session.set({ dl });
-async function addDl(id, meta) {
-  const dl = await getDl();
-  const now = Date.now();
-  for (const k in dl) if (dl[k].ts < now - 15 * 60 * 1000) delete dl[k];
-  dl[id] = { ...meta, ts: now };
-  await setDl(dl);
+// Mọi thay đổi đi qua một hàng đợi để hai lượt tải kết thúc cùng lúc không ghi đè lẫn nhau
+let queue = Promise.resolve();
+function mutateDl(fn) {
+  const run = queue.then(async () => {
+    const store = await getDl();
+    const out = await fn(store);
+    await chrome.storage.session.set({ dl: store });
+    return out;
+  });
+  queue = run.catch(() => {});
+  return run;
 }
+const addDl = (id, meta) => mutateDl((store) => {
+  const now = Date.now();
+  for (const k in store) if (store[k].ts < now - 15 * 60 * 1000) delete store[k];
+  store[id] = { ...meta, ts: now };
+});
+const removeDl = (id) => mutateDl((store) => { delete store[id]; });
 
 async function activeCount() {
-  const dl = await getDl();
-  const ids = new Set(Object.keys(dl).map(Number));
+  const store = await getDl();
+  const ids = new Set(Object.keys(store).map(Number));
   const running = await chrome.downloads.search({ state: 'in_progress' });
   return running.filter((d) => ids.has(d.id)).length;
 }
@@ -96,7 +106,7 @@ function photoInfo(u) {
 }
 const urlFor = (m, thumb) => (thumb ? photoInfo(m.thumb) : m.type === 'photo' ? photoInfo(m.url) : { url: m.url });
 
-async function dl(url, filename, fallback, saveAs) {
+async function startDownload(url, filename, fallback, saveAs) {
   const opts = { conflictAction: 'uniquify', saveAs: !!saveAs };
   try {
     return await chrome.downloads.download({ url, filename, ...opts });
@@ -139,7 +149,7 @@ async function doDownload(jobs, tabId, tid) {
       for (const f of files) {
         await waitSlot();
         let id;
-        try { id = await dl(f.url, f.name, (folder ? folder + '/' : '') + f.fb, s.askWhere); }
+        try { id = await startDownload(f.url, f.name, (folder ? folder + '/' : '') + f.fb, s.askWhere); }
         catch (e) {
           if (e && e.canceled) { await log({ level: 'info', code: 'USER_CANCELED', tweetId: tw.id, index }); return { ok: false, count, canceled: true }; }
           throw e;
@@ -156,34 +166,42 @@ async function doDownload(jobs, tabId, tid) {
 // Báo tiến độ về nút trên trang (poll nhẹ, kết thúc khi mọi lượt tải xong/lỗi)
 async function trackProgress(tid, tabId, total) {
   const t0 = Date.now();
+  const failKey = 'fail_' + tid;
   while (Date.now() - t0 < 10 * 60 * 1000) {
     await sleep(500);
-    const dl = await getDl();
-    const mine = Object.entries(dl).filter(([, m]) => m.tid === tid);
+    const store = await getDl();
+    const mine = Object.entries(store).filter(([, m]) => m.tid === tid);
     let partial = 0;
     for (const [id] of mine) {
       const [it] = await chrome.downloads.search({ id: Number(id) });
       if (it && it.totalBytes > 0) partial += it.bytesReceived / it.totalBytes;
     }
     const done = total - mine.length;
-    notify(tabId, { type: 'progress', tid, pct: Math.min(1, (done + partial) / total), done: mine.length === 0 });
-    if (mine.length === 0) return;
+    const finished = mine.length === 0;
+    let failed = false;
+    if (finished) {
+      failed = !!(await chrome.storage.session.get(failKey))[failKey];
+      await chrome.storage.session.remove(failKey);
+    }
+    notify(tabId, { type: 'progress', tid, pct: Math.min(1, (done + partial) / total), done: finished, failed });
+    if (finished) return;
   }
 }
 
 chrome.downloads.onChanged.addListener(async (d) => {
   const st = d.state && d.state.current;
   if (st !== 'complete' && st !== 'interrupted') return;
-  const dl = await getDl();
-  const meta = dl[d.id];
+  const meta = (await getDl())[d.id];
   if (!meta) return;
-  delete dl[d.id];
-  await setDl(dl);
-  if (st === 'complete') return;
+  if (st === 'complete') { await removeDl(d.id); return; }
 
   const [item] = await chrome.downloads.search({ id: d.id });
   const code = (item && item.error) || (d.error && d.error.current) || 'UNKNOWN';
-  if (code === 'USER_CANCELED') { await log({ level: 'info', code, tweetId: meta.tweetId, index: meta.index }); return; }
+  if (code === 'USER_CANCELED') {
+    await log({ level: 'info', code, tweetId: meta.tweetId, index: meta.index });
+    await removeDl(d.id);
+    return;
+  }
 
   // Hết hạn / lỗi mạng: làm mới liên kết bằng API dự phòng và thử lại đúng một lần
   if (!meta.retried && /^(SERVER_|NETWORK_)/.test(code)) {
@@ -191,14 +209,17 @@ chrome.downloads.onChanged.addListener(async (d) => {
     const m = fresh && fresh.media && fresh.media[meta.index - 1];
     if (m) {
       try {
-        const id = await dl_(urlFor(m, meta.thumb).url, meta.filename, meta.fallback, false);
+        const id = await startDownload(urlFor(m, meta.thumb).url, meta.filename, meta.fallback, false);
         await addDl(id, { ...meta, retried: true });
+        await removeDl(d.id);
         await log({ level: 'info', code: 'RETRY_OK', tweetId: meta.tweetId, index: meta.index });
         return;
       } catch (_) { /* rơi xuống lỗi cuối */ }
     }
   }
+  // Đánh dấu lỗi trước khi gỡ khỏi danh sách để nút trên trang không báo "xong"
+  if (meta.tid) await chrome.storage.session.set({ ['fail_' + meta.tid]: true });
   await log({ level: 'error', code, tweetId: meta.tweetId, index: meta.index });
-  notify(meta.tabId, { type: 'dlFailed' });
+  await removeDl(d.id);
+  notify(meta.tabId, { type: 'dlFailed', tid: meta.tid });
 });
-const dl_ = dl;

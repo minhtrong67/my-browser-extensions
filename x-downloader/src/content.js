@@ -1,6 +1,7 @@
 (() => {
   const X = globalThis.XD;
   const { DEFAULTS, t } = X;
+  const L = (k, v) => t(X.lang(S), k, v);
 
   // Mọi selector phụ thuộc vào giao diện X nằm ở đây để dễ sửa khi X thay đổi
   const SEL = {
@@ -13,6 +14,8 @@
     timeLink: 'a[href*="/status/"] time'
   };
   const REVEAL_WORDS = ['view', 'show', 'xem', 'hiển thị', 'hiện'];
+  // Không bao giờ tự bấm các nút này (theo dõi, đăng ký, …)
+  const NEVER_CLICK = /follow|subscribe|theo dõi|đăng ký|repost|retweet|like|reply|share|more/i;
   const TTL = 30 * 60 * 1000;
 
   const ICON = X.icon('download');
@@ -24,12 +27,10 @@
   let S = { ...DEFAULTS };
   let hovered = null, full = true, timer = 0, lastAccent = 0, lastHref = location.href;
 
-  // ---- ngữ cảnh giao diện cho toast / tooltip / menu ----
-  // Chế độ "Hệ thống" bám theo màu nền thật của trang X (sáng / dim / tối) để lớp phủ luôn hợp với trang.
-  let pageDark = true;
-  const ctx = () => ({ dark: S.themeMode === 'dark' || (S.themeMode === 'system' && pageDark) });
-  const toast = X.createToaster(ctx);
-  X.initTooltips(ctx);
+  // ---- giao diện: màu M3 lấy từ cài đặt, chế độ "Hệ thống" bám theo màu nền thật của trang X ----
+  let pageDark = true, dyn = null;
+  const toast = X.createToaster();
+  X.initTooltips();
   const mediaCount = (article) => {
     const id = tweetId(article);
     const tw = id && cacheGet(id);
@@ -37,8 +38,8 @@
     const q = tw.quotedId && cacheGet(tw.quotedId);
     return tw.media.length + (q ? q.media.length : 0);
   };
-  const tipFor = (article) => tipText() + (mediaCount(article) > 1 ? '\n' + t(S.language, 'tip.rightClick') : '');
-  const tipText = () => t(S.language, 'btn.download') + (S.shortcutEnabled && S.shortcut ? ` (${X.fmtShortcut(S.shortcut)})` : '');
+  const tipFor = (article) => tipText() + (mediaCount(article) > 1 ? '\n' + L('tip.rightClick') : '');
+  const tipText = () => L('btn.download') + (S.shortcutEnabled && S.shortcut ? ` (${X.fmtShortcut(S.shortcut)})` : '');
 
   // ---- bộ nhớ đệm có hạn dùng ----
   const cacheGet = (id) => {
@@ -61,26 +62,29 @@
   const safe = (fn) => { try { return fn(); } catch (_) { /* extension đã reload */ } };
   const send = (m) => chrome.runtime.sendMessage(m);
   const logEvt = (level, code, tweetId) => safe(() => send({ type: 'log', level, code, tweetId }).catch(() => {}));
-  const load = () => safe(() => chrome.storage.sync.get(DEFAULTS).then((v) => {
-    S = v;
+  const load = () => safe(async () => {
+    const [sync, local] = await Promise.all([chrome.storage.sync.get(DEFAULTS), chrome.storage.local.get('dyn')]);
+    S = sync; dyn = local.dyn || null;
     if (!S.enabled) document.querySelectorAll('.xd-wrap').forEach((n) => n.remove());
     document.querySelectorAll('.xd-btn').forEach((b) => b.setAttribute('data-xd-tip', tipFor(b.closest(SEL.article))));
-    accent(true);
+    paint(true);
     queue();
+  });
+  safe(() => chrome.storage.onChanged.addListener((ch, area) => {
+    if (area === 'sync' || (area === 'local' && ch.dyn)) load();
   }));
-  safe(() => chrome.storage.onChanged.addListener((_, area) => { if (area === 'sync') load(); }));
   load();
 
-  function accent(force) {
+  function paint(force) {
     const now = Date.now();
     if (!force && now - lastAccent < 5000) return;
     lastAccent = now;
     if (!document.body) return;
     const m = (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || []).map(Number);
-    pageDark = m.length < 3 ? true : 0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2] < 128;
-    const st = document.documentElement.style;
-    st.setProperty('--xd-accent', pageDark ? '#479ef5' : '#0f6cbd');
-    st.setProperty('--xd-ok', pageDark ? '#6ccb5f' : '#107c10');
+    const dark = m.length < 3 ? true : 0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2] < 128;
+    pageDark = dark;
+    const mode = S.themeMode === 'dark' || (S.themeMode === 'system' && pageDark);
+    X.applyTheme(document.documentElement, S, mode, dyn);
   }
 
   // ---- id bài đăng / media ----
@@ -133,18 +137,17 @@
   }
 
   async function activate(article, btn, mode, forceAll) {
-    const lang = S.language;
     if (btn && btn.dataset.state) return;
     setState(btn, 'busy');
     if (btn) btn.classList.add('xd-busy');
     try {
       const id = tweetId(article);
-      if (!id) { toast(t(lang, 'toast.none'), 'warning'); finishBtn(btn); return; }
+      if (!id) { toast(L('toast.none'), 'warning'); finishBtn(btn); return; }
       let items = await resolveItems(id);
       const inModal = article && article.closest(SEL.modal);
       const mm = location.pathname.match(/\/(?:photo|video)\/(\d+)/);
       if (inModal && mm) items = items.filter((it) => !it.quote && it.index === Number(mm[1]));
-      if (!items.length) { toast(t(lang, 'toast.none'), 'warning'); logEvt('warning', 'NO_MEDIA', id); finishBtn(btn); return; }
+      if (!items.length) { toast(L('toast.none'), 'warning'); logEvt('warning', 'NO_MEDIA', id); finishBtn(btn); return; }
       if (!forceAll && items.length > 1 && btn && (mode === 'menu' || S.multiMode === 'menu')) {
         finishBtn(btn);
         openMenu(btn, items, (sel) => start(sel, btn, id));
@@ -152,13 +155,12 @@
       }
       await start(items, btn, id);
     } catch (_) {
-      toast(t(lang, 'toast.fail'), 'error');
+      toast(L('toast.fail'), 'error');
       finishBtn(btn);
     }
   }
 
   async function start(items, btn, id) {
-    const lang = S.language;
     const jobs = [];
     for (const it of items) {
       let j = jobs.find((x) => x.tweet.id === it.tweet.id);
@@ -179,21 +181,21 @@
           btn.style.setProperty('--p', 3);
           setTimeout(() => { if (btn.dataset.state === 'prog') finishBtn(btn, true); }, 120000);
         }
-      } else { toast(t(lang, 'toast.fail'), 'error'); finishBtn(btn); }
+      } else { toast(L('toast.fail'), 'error'); finishBtn(btn); }
     } catch (_) {
-      toast(t(lang, 'toast.fail'), 'error');
+      toast(L('toast.fail'), 'error');
       finishBtn(btn);
     }
   }
 
   // ---- menu chọn media (M3 menu dùng chung) ----
-  const menu = X.createMenu(ctx);
+  const menu = X.createMenu();
   const thumbUrl = (u) => (u ? u.replace(/\.\w+(\?.*)?$/, '') + '?format=jpg&name=small' : '');
   function openMenu(anchor, items, onPick) {
-    const rows = [{ label: t(S.language, 'menu.all', { n: items.length }), onPick: () => onPick(items) }];
+    const rows = [{ label: L('menu.all', { n: items.length }), onPick: () => onPick(items) }];
     items.forEach((it) => {
       const key = it.media.type === 'photo' ? 'menu.photo' : it.media.type === 'gif' ? 'menu.gif' : 'menu.video';
-      rows.push({ label: t(S.language, key, { n: it.index }), sub: it.quote ? t(S.language, 'menu.quote') : '', thumb: thumbUrl(it.media.thumb), onPick: () => onPick([it]) });
+      rows.push({ label: L(key, { n: it.index }), sub: it.quote ? L('menu.quote') : '', thumb: thumbUrl(it.media.thumb), onPick: () => onPick([it]) });
     });
     menu.open(anchor, rows);
   }
@@ -213,7 +215,7 @@
     btn.className = 'xd-btn';
     btn.innerHTML = ICON;
     btn.setAttribute('data-xd-tip', tipFor(a));
-    btn.setAttribute('aria-label', t(S.language, 'btn.download'));
+    btn.setAttribute('aria-label', L('btn.download'));
     btn.addEventListener('pointerenter', () => btn.setAttribute('data-xd-tip', tipFor(a)));
     btn.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); activate(a, btn, 'default'); });
     btn.addEventListener('contextmenu', (ev) => { ev.preventDefault(); ev.stopPropagation(); activate(a, btn, 'menu'); });
@@ -225,8 +227,9 @@
   // Nhận diện theo cấu trúc: nút ngắn nằm cạnh một đoạn cảnh báo dài, không thuộc nội dung bài/thanh hành động
   function looksLikeWarningButton(el, article) {
     if (el.closest(SEL.group) || el.closest('a')) return false;
+    if (el.closest('[data-testid="User-Name"],[data-testid="UserCell"]') || /follow$/i.test(el.getAttribute('data-testid') || '')) return false;
     const txt = (el.textContent || '').trim();
-    if (!txt || txt.length > 24 || /\d/.test(txt)) return false;
+    if (!txt || txt.length > 24 || /\d/.test(txt) || NEVER_CLICK.test(txt)) return false;
     let p = el.parentElement;
     for (let i = 0; i < 4 && p && p !== article; i++, p = p.parentElement) {
       if ((p.textContent || '').length >= txt.length + 30) {
@@ -239,7 +242,7 @@
     if (!S.autoReveal) return;
     const words = new Set(REVEAL_WORDS);
     for (const el of a.querySelectorAll('[role="button"],button')) {
-      if (el.dataset.xdR || el.closest(SEL.group) || el.closest(SEL.tweetText)) continue;
+      if (el.dataset.xdR || el.closest(SEL.group) || el.closest(SEL.tweetText) || el.closest('.xd-wrap')) continue;
       const txt = (el.textContent || '').trim().toLowerCase();
       if (words.has(txt) || looksLikeWarningButton(el, a)) { el.dataset.xdR = '1'; el.click(); }
     }
@@ -253,7 +256,7 @@
   function flush() {
     timer = 0;
     if (!document.body) { full = true; timer = setTimeout(flush, 300); return; }
-    accent();
+    paint();
     const list = full ? [...document.querySelectorAll(SEL.article)] : [...pending];
     full = false;
     pending.clear();
@@ -302,7 +305,7 @@
   function trigger() {
     if (!S.enabled) return;
     const a = targetArticle();
-    if (!a && !/\/status\/\d+/.test(location.pathname)) { toast(t(S.language, 'toast.none'), 'warning'); return; }
+    if (!a && !/\/status\/\d+/.test(location.pathname)) { toast(L('toast.none'), 'warning'); return; }
     const id = tweetId(a);
     const now = Date.now();
     if (id && (recent.get(id) || 0) > now - 1200) return;
@@ -324,13 +327,15 @@
   }, true);
 
   // ---- tin nhắn từ background ----
+  const byTid = (tid) => document.querySelectorAll(`.xd-btn[data-tid="${CSS.escape(String(tid))}"]`);
   safe(() => chrome.runtime.onMessage.addListener((msg) => {
     if (!msg) return;
     if (msg.type === 'trigger') trigger();
-    else if (msg.type === 'dlFailed') toast(t(S.language, 'toast.fail'), 'error');
+    else if (msg.type === 'dlFailed') toast(L('toast.fail'), 'error');
     else if (msg.type === 'progress') {
-      document.querySelectorAll(`.xd-btn[data-tid="${msg.tid}"]`).forEach((b) => {
-        if (msg.done) finishBtn(b, true); else b.style.setProperty('--p', Math.max(3, Math.round(msg.pct * 100)));
+      byTid(msg.tid).forEach((b) => {
+        if (msg.done) finishBtn(b, !msg.failed);
+        else b.style.setProperty('--p', Math.max(3, Math.round(msg.pct * 100)));
       });
     }
   }));

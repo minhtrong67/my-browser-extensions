@@ -4,23 +4,21 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const TOKENS = ['username', 'name', 'tweetId', 'index', 'date', 'time', 'text', 'type', 'filename'];
+  // Phím đơn mà X đã dùng — cảnh báo khi người dùng chọn
   const X_KEYS = new Set(['KeyJ', 'KeyK', 'KeyL', 'KeyR', 'KeyT', 'KeyS', 'KeyB', 'KeyU', 'KeyN', 'KeyM', 'KeyG', 'KeyO', 'KeyP', 'KeyX', 'Slash', 'Period', 'Space', 'Enter']);
-  const GROUPS = ['themeMode', 'language', 'multiMode'];
-  const SWITCHES = ['autoReveal', 'downloadThumbnail', 'shortcutEnabled', 'askWhere'];
+  const GROUPS = ['themeMode', 'language', 'multiMode', 'fontSize'];
+  const SWITCHES = ['autoReveal', 'downloadThumbnail', 'shortcutEnabled', 'askWhere', 'systemFont'];
+  const ENUMS = {
+    themeMode: ['light', 'dark', 'system'], language: ['system', 'en', 'vi'], multiMode: ['all', 'menu'],
+    fontSize: ['small', 'medium', 'large'], colorTheme: ['dynamic', ...X.COLORS]
+  };
   const mq = matchMedia('(prefers-color-scheme: dark)');
-  let S;
+  let S, dyn, dark = false, shownLang = null;
 
-  const L = (k, v) => t(S.language, k, v);
-  const ctx = () => ({ dark: X.isDarkMode(S) });
-  const toast = X.createToaster(ctx);
-  X.initTooltips(ctx);
+  const L = (k, v) => t(X.lang(S), k, v);
+  const toast = X.createToaster();
+  X.initTooltips();
   const setTip = (el, text) => { el.setAttribute('data-xd-tip', text); el.setAttribute('aria-label', text); };
-
-  // ---------- giao diện ----------
-  function applyTheme() {
-    document.documentElement.dataset.theme = X.isDarkMode(S) ? 'dark' : 'light';
-    document.documentElement.lang = S.language;
-  }
 
   // ---------- a11y: nhóm radio dùng phím mũi tên ----------
   function roving(box) {
@@ -43,11 +41,15 @@
 
   // ---------- i18n ----------
   function applyI18n() {
+    const l = X.lang(S);
+    document.documentElement.lang = l;
     document.title = 'X Downloader — ' + L('app.settings');
     $$('[data-i18n]').forEach((el) => { el.textContent = L(el.dataset.i18n); });
     $$('#tokenChips .chip').forEach((c) => setTip(c, L('tok.' + c.dataset.token)));
+    $$('#colorTheme .swatch').forEach((s) => setTip(s, L('color.' + s.dataset.value)));
     setTip($('#openChromeDl'), L('path.chrome'));
     setTip($('#recordKey'), L('sc.record'));
+    shownLang = l;
     renderKeys();
     renderLog();
   }
@@ -63,11 +65,32 @@
   }
 
   function renderGroups() {
-    for (const id of GROUPS) {
+    for (const id of [...GROUPS, 'colorTheme']) {
       const box = $('#' + id);
-      $$('button', box).forEach((b) => b.setAttribute('aria-checked', String(b.dataset.value === S[id])));
+      $$('[role="radio"]', box).forEach((b) => b.setAttribute('aria-checked', String(b.dataset.value === S[id])));
       roving(box);
     }
+  }
+
+  // Hạt màu hiển thị đúng màu chính của từng bảng màu theo chế độ sáng/tối hiện tại
+  function renderSwatches() {
+    $$('#colorTheme .swatch:not(.dyn)').forEach((b) => {
+      const tok = X.presetTokens(b.dataset.value, dark);
+      b.style.setProperty('--sw', tok['--m3-primary']);
+      b.style.setProperty('--sw-on', tok['--m3-on-primary']);
+    });
+  }
+  function buildSwatches() {
+    const box = $('#colorTheme');
+    for (const id of ['dynamic', ...X.COLORS]) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'swatch' + (id === 'dynamic' ? ' dyn' : '');
+      b.setAttribute('role', 'radio'); b.dataset.value = id;
+      b.innerHTML = X.icon(id === 'dynamic' ? 'sparkles' : 'check');
+      b.addEventListener('click', () => change({ colorTheme: id }));
+      box.append(b);
+    }
+    bindRadioKeys(box);
   }
 
   const SAMPLE = () => ({ username: 'minhtrong67', name: 'Minh Trọng', tweetId: '1850012345678901234', index: 1, createdAt: new Date(), text: 'Sample post text', type: 'video', filename: 'G3xAbCdEfGh' });
@@ -89,10 +112,11 @@
     set('#saveFolder', S.saveFolder);
     for (const id of SWITCHES) $('#' + id).checked = !!S[id];
     $('#recordKey').disabled = !S.shortcutEnabled;
-    $('#keyRow').style.opacity = S.shortcutEnabled ? 1 : 0.5;
+    $('#keyRow').classList.toggle('dim', !S.shortcutEnabled);
     renderGroups();
-    applyTheme();
-    applyI18n();
+    dark = X.page.paint(S, dyn);
+    renderSwatches();
+    if (shownLang !== X.lang(S)) applyI18n();
     renderPreview();
   }
 
@@ -103,6 +127,7 @@
     const list = $('#logList');
     list.replaceChildren();
     $('#logEmpty').hidden = logs.length > 0;
+    list.hidden = logs.length === 0;
     $('#copyLog').disabled = $('#clearLog').disabled = logs.length === 0;
     for (const e of logs) {
       const li = document.createElement('li'); li.className = 'log-item'; li.dataset.level = e.level;
@@ -110,7 +135,7 @@
       const box = document.createElement('div');
       const msg = document.createElement('div'); msg.className = 'log-msg'; msg.textContent = L(X.logKey(e.code));
       const meta = document.createElement('div'); meta.className = 'log-meta';
-      meta.textContent = [L('lvl.' + e.level), new Date(e.ts).toLocaleString(S.language === 'vi' ? 'vi-VN' : undefined), e.tweetId && `#${e.tweetId}${e.index ? ` · ${e.index}` : ''}`, e.code].filter(Boolean).join('  ·  ');
+      meta.textContent = [L('lvl.' + e.level), new Date(e.ts).toLocaleString(X.lang(S) === 'vi' ? 'vi-VN' : undefined), e.tweetId && `#${e.tweetId}${e.index ? ` · ${e.index}` : ''}`, e.code].filter(Boolean).join('  ·  ');
       box.append(msg, meta);
       li.append(ic, box);
       list.append(li);
@@ -135,13 +160,13 @@
   }
   async function change(patch) {
     Object.assign(S, patch);
+    if ('colorTheme' in patch) dyn = await X.page.getDyn(S);
     renderAll();
     await persist(patch);
   }
   const debounced = (fn, ms = 350) => { let id; return (...a) => { clearTimeout(id); id = setTimeout(() => fn(...a), ms); }; };
 
   // ---------- sao lưu ----------
-  const ENUMS = { themeMode: ['light', 'dark', 'system'], language: ['en', 'vi'], multiMode: ['all', 'menu'] };
   function sanitizeImport(raw) {
     const src = raw && typeof raw === 'object' ? (raw.settings && typeof raw.settings === 'object' ? raw.settings : raw) : null;
     if (!src) return null;
@@ -157,9 +182,8 @@
     return Object.keys(out).length ? out : null;
   }
 
-  // ---------- wiring ----------
-  function wire() {
-    // điều hướng
+  // ---------- điều hướng ----------
+  function wireNav() {
     const tabs = $$('.nav-item');
     const show = (id, focus) => {
       if (!['download', 'appearance', 'activity', 'about'].includes(id)) id = 'download';
@@ -184,16 +208,25 @@
     chrome.storage.onChanged.addListener((ch, area) => {
       if (area === 'local' && ch.unread) dot($('#pane-activity').classList.contains('active') ? 0 : (ch.unread.newValue || 0));
       if (area === 'local' && ch.log) { logs = ch.log.newValue || []; renderLog(); }
+      if (area === 'sync') {
+        // thay đổi từ popup hoặc thiết bị khác
+        let dirty = false;
+        for (const k in ch) if (k in DEFAULTS && JSON.stringify(S[k]) !== JSON.stringify(ch[k].newValue) && ch[k].newValue !== undefined) { S[k] = ch[k].newValue; dirty = true; }
+        if (dirty) renderAll();
+      }
     });
+  }
 
-    // nhóm lựa chọn + công tắc
+  // ---------- wiring ----------
+  function wire() {
+    wireNav();
     for (const id of GROUPS) {
       const box = $('#' + id);
       $$('button', box).forEach((b) => b.addEventListener('click', () => change({ [id]: b.dataset.value })));
       bindRadioKeys(box);
     }
     for (const id of SWITCHES) $('#' + id).addEventListener('change', (e) => change({ [id]: e.target.checked }));
-    mq.addEventListener('change', () => { if (S.themeMode === 'system') applyTheme(); });
+    mq.addEventListener('change', () => { if (S.themeMode === 'system') renderAll(); });
 
     // thư mục lưu
     const folderInput = $('#saveFolder');
@@ -267,18 +300,20 @@
         const clean = sanitizeImport(JSON.parse(await file.text()));
         if (!clean) throw new Error('invalid');
         Object.assign(S, clean);
+        dyn = await X.page.getDyn(S);
         renderAll();
         if (await persist(clean)) toast(L('toast.imported'), 'success');
       } catch (_) { toast(L('err.import'), 'error'); }
     });
     $('#resetAll').addEventListener('click', async () => {
-      const yes = await X.confirmDialog(ctx, { title: L('dlg.resetTitle'), body: L('dlg.resetBody'), ok: L('ab.resetBtn'), cancel: L('dlg.cancel') });
+      const yes = await X.confirmDialog({ title: L('dlg.resetTitle'), body: L('dlg.resetBody'), ok: L('ab.resetBtn'), cancel: L('dlg.cancel'), danger: true });
       if (!yes) return;
       try {
         const keep = S.onboarded;
         await chrome.storage.sync.clear();
         await chrome.storage.sync.set({ onboarded: keep });
         S = await chrome.storage.sync.get(DEFAULTS);
+        dyn = await X.page.getDyn(S);
         renderAll();
         toast(L('toast.reset'), 'success');
       } catch (_) { toast(L('err.save'), 'error'); }
@@ -289,7 +324,9 @@
 
   (async () => {
     S = await chrome.storage.sync.get(DEFAULTS);
+    dyn = await X.page.getDyn(S);
     X.hydrate();
+    buildSwatches();
     wire();
     renderAll();
     loadLog();
