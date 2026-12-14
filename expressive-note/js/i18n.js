@@ -1,0 +1,246 @@
+// Expressive Note — i18n (English / Tiếng Việt)
+//   data-i18n="key" → textContent · data-i18n-title="key" → tooltip (data-tip) + aria-label · data-i18n-placeholder="key" → placeholder
+
+const I18N = {
+  en: {
+    appName: "Expressive Note",
+    searchPlaceholder: "Search notes",
+    clearSearch: "Clear search",
+    newNote: "New note",
+    allNotes: "All",
+    pinnedNotes: "Pinned",
+    viewTrash: "Trash",
+    sortLabel: "Sort by",
+    sortUpdated: "Last edited",
+    sortCreated: "Date created",
+    sortTitle: "Title A–Z",
+    noNotesTitle: "No notes yet",
+    noNotesDesc: "Press “New note” to start writing.",
+    noPinnedTitle: "No pinned notes",
+    noPinnedDesc: "Pin important notes to find them fast.",
+    noResults: "No matching notes",
+    untitled: "Untitled",
+    hideSidebar: "Hide list",
+    showSidebar: "Show list",
+    titlePlaceholder: "Title",
+    contentPlaceholder: "Start writing…",
+    saved: "Saved",
+    wordCount: (w, c) => `${w} ${w === 1 ? "word" : "words"} · ${c} chars`,
+    pin: "Pin",
+    unpin: "Unpin",
+    labelColor: "Colour label",
+    duplicate: "Duplicate",
+    copyContent: "Copy text",
+    importExport: "Import / export",
+    settings: "Settings",
+    delete: "Delete",
+    moveToTrash: "Move to trash",
+    colorNone: "No label",
+    colorRed: "Red", colorOrange: "Orange", colorYellow: "Yellow", colorGreen: "Green", colorBlue: "Blue", colorPurple: "Purple",
+    copySuffix: "copy",
+
+    trashEmptyTitle: "Trash is empty",
+    trashEmptyDesc: "Deleted notes stay here for 30 days.",
+    restore: "Restore",
+    deleteForever: "Delete forever",
+    emptyTrash: "Empty trash",
+    daysLeft: (n) => (n === 0 ? "Deleted today" : `${n} ${n === 1 ? "day" : "days"} left`),
+
+    cancel: "Cancel",
+    deleteTitle: "Move to trash?",
+    deleteDesc: "You can restore it within 30 days.",
+    deleteForeverTitle: "Delete forever?",
+    deleteForeverDesc: "This can’t be undone.",
+    clearTrashTitle: "Empty the trash?",
+    clearTrashDesc: "All notes in the trash will be deleted forever.",
+
+    exportLabel: "Export",
+    importLabel: "Import",
+    exportJson: "All notes (.json)", exportJsonDesc: "Full backup",
+    exportCsv: "All notes (.csv)", exportCsvDesc: "Opens in Excel",
+    exportMd: "This note (.md)", exportMdDesc: "Markdown",
+    exportTxt: "This note (.txt)", exportTxtDesc: "Plain text",
+    importJson: "From .json", importJsonDesc: "Restore a backup",
+    importCsv: "From .csv", importCsvDesc: "Columns: title, content",
+    importTxt: "From .txt / .md", importTxtDesc: "Multiple files allowed",
+    importTitle: "Import notes",
+    importDesc: (n) => `Found ${n} ${n === 1 ? "note" : "notes"}.`,
+    importMerge: "Add to my notes",
+    importReplace: "Replace my notes",
+    importBtn: "Import",
+
+    undo: "Undo",
+    toastPinned: "Pinned", toastUnpinned: "Unpinned",
+    toastDuplicated: "Note duplicated",
+    toastDeleted: "Moved to trash",
+    toastRestored: "Note restored",
+    toastDeletedForever: "Deleted forever",
+    toastTrashEmptied: "Trash emptied",
+    toastCopied: "Copied", toastCopyEmpty: "Note is empty", toastCopyFail: "Couldn’t copy",
+    toastNoNote: "No notes to export",
+    toastExport: (n) => `Exported ${n} ${n === 1 ? "note" : "notes"}`,
+    toastExportFile: (f) => `Exported ${f}`,
+    toastImportDone: (n) => `Imported ${n} ${n === 1 ? "note" : "notes"}`,
+    toastImportErr: "Couldn’t read this file",
+    toastSaveErr: "Couldn’t save. Storage full?",
+    justNow: "Just now",
+    minAgo: (n) => `${n} min ago`,
+    hourAgo: (n) => `${n} h ago`,
+
+    back: "Back",
+    secAppearance: "Appearance",
+    theme: "Theme",
+    themeLight: "Light", themeDark: "Dark", themeSystem: "System",
+    systemFont: "System font",
+    systemFontSub: "Use your device’s font",
+    secColor: "Colour",
+    materialYou: "Material You",
+    materialYouSub: "Match your system accent",
+    materialYouNA: "System colour unavailable",
+    secLang: "Language",
+    langEn: "English", langVi: "Tiếng Việt", langSystem: "System",
+    secAbout: "About",
+    version: "Version",
+    author: "Author",
+    aiSupport: "AI support",
+    openGithub: "Open GitHub profile",
+    privacy: "Privacy",
+    privacyText: "Notes stay on your device."
+  },
+
+  vi: {
+    appName: "Expressive Note",
+    searchPlaceholder: "Tìm ghi chú",
+    clearSearch: "Xoá tìm kiếm",
+    newNote: "Ghi chú mới",
+    allNotes: "Tất cả",
+    pinnedNotes: "Đã ghim",
+    viewTrash: "Thùng rác",
+    sortLabel: "Sắp xếp",
+    sortUpdated: "Sửa gần đây",
+    sortCreated: "Mới tạo",
+    sortTitle: "Tiêu đề A–Z",
+    noNotesTitle: "Chưa có ghi chú",
+    noNotesDesc: "Nhấn “Ghi chú mới” để bắt đầu viết.",
+    noPinnedTitle: "Chưa ghim ghi chú nào",
+    noPinnedDesc: "Ghim ghi chú quan trọng để tìm nhanh.",
+    noResults: "Không tìm thấy ghi chú",
+    untitled: "Không tiêu đề",
+    hideSidebar: "Ẩn danh sách",
+    showSidebar: "Hiện danh sách",
+    titlePlaceholder: "Tiêu đề",
+    contentPlaceholder: "Bắt đầu viết…",
+    saved: "Đã lưu",
+    wordCount: (w, c) => `${w} từ · ${c} ký tự`,
+    pin: "Ghim",
+    unpin: "Bỏ ghim",
+    labelColor: "Nhãn màu",
+    duplicate: "Nhân bản",
+    copyContent: "Sao chép nội dung",
+    importExport: "Nhập / xuất",
+    settings: "Cài đặt",
+    delete: "Xoá",
+    moveToTrash: "Chuyển vào thùng rác",
+    colorNone: "Không nhãn",
+    colorRed: "Đỏ", colorOrange: "Cam", colorYellow: "Vàng", colorGreen: "Xanh lá", colorBlue: "Xanh dương", colorPurple: "Tím",
+    copySuffix: "bản sao",
+
+    trashEmptyTitle: "Thùng rác trống",
+    trashEmptyDesc: "Ghi chú đã xoá được giữ 30 ngày.",
+    restore: "Khôi phục",
+    deleteForever: "Xoá vĩnh viễn",
+    emptyTrash: "Dọn thùng rác",
+    daysLeft: (n) => (n === 0 ? "Xoá hôm nay" : `Còn ${n} ngày`),
+
+    cancel: "Huỷ",
+    deleteTitle: "Chuyển vào thùng rác?",
+    deleteDesc: "Bạn có thể khôi phục trong 30 ngày.",
+    deleteForeverTitle: "Xoá vĩnh viễn?",
+    deleteForeverDesc: "Không thể hoàn tác.",
+    clearTrashTitle: "Dọn sạch thùng rác?",
+    clearTrashDesc: "Mọi ghi chú trong thùng rác sẽ bị xoá vĩnh viễn.",
+
+    exportLabel: "Xuất",
+    importLabel: "Nhập",
+    exportJson: "Tất cả ghi chú (.json)", exportJsonDesc: "Sao lưu đầy đủ",
+    exportCsv: "Tất cả ghi chú (.csv)", exportCsvDesc: "Mở được bằng Excel",
+    exportMd: "Ghi chú này (.md)", exportMdDesc: "Markdown",
+    exportTxt: "Ghi chú này (.txt)", exportTxtDesc: "Văn bản thuần",
+    importJson: "Từ tệp .json", importJsonDesc: "Khôi phục bản sao lưu",
+    importCsv: "Từ tệp .csv", importCsvDesc: "Cột title, content",
+    importTxt: "Từ tệp .txt / .md", importTxtDesc: "Chọn được nhiều tệp",
+    importTitle: "Nhập ghi chú",
+    importDesc: (n) => `Tìm thấy ${n} ghi chú.`,
+    importMerge: "Thêm vào ghi chú hiện có",
+    importReplace: "Thay thế ghi chú hiện có",
+    importBtn: "Nhập",
+
+    undo: "Hoàn tác",
+    toastPinned: "Đã ghim", toastUnpinned: "Đã bỏ ghim",
+    toastDuplicated: "Đã nhân bản",
+    toastDeleted: "Đã chuyển vào thùng rác",
+    toastRestored: "Đã khôi phục",
+    toastDeletedForever: "Đã xoá vĩnh viễn",
+    toastTrashEmptied: "Đã dọn thùng rác",
+    toastCopied: "Đã sao chép", toastCopyEmpty: "Ghi chú trống", toastCopyFail: "Không sao chép được",
+    toastNoNote: "Không có ghi chú để xuất",
+    toastExport: (n) => `Đã xuất ${n} ghi chú`,
+    toastExportFile: (f) => `Đã xuất ${f}`,
+    toastImportDone: (n) => `Đã nhập ${n} ghi chú`,
+    toastImportErr: "Không đọc được tệp này",
+    toastSaveErr: "Không lưu được. Đầy bộ nhớ?",
+    justNow: "Vừa xong",
+    minAgo: (n) => `${n} phút trước`,
+    hourAgo: (n) => `${n} giờ trước`,
+
+    back: "Quay lại",
+    secAppearance: "Giao diện",
+    theme: "Chế độ",
+    themeLight: "Sáng", themeDark: "Tối", themeSystem: "Hệ thống",
+    systemFont: "Font hệ thống",
+    systemFontSub: "Dùng font của thiết bị",
+    secColor: "Màu sắc",
+    materialYou: "Material You",
+    materialYouSub: "Theo màu hệ thống",
+    materialYouNA: "Không lấy được màu hệ thống",
+    secLang: "Ngôn ngữ",
+    langEn: "English", langVi: "Tiếng Việt", langSystem: "Hệ thống",
+    secAbout: "Giới thiệu",
+    version: "Phiên bản",
+    author: "Tác giả",
+    aiSupport: "Hỗ trợ AI",
+    openGithub: "Mở trang GitHub",
+    privacy: "Riêng tư",
+    privacyText: "Ghi chú chỉ lưu trên máy của bạn."
+  }
+};
+
+const i18n = {
+  lang: "en",
+
+  setLang(lang) {
+    this.lang = I18N[lang] ? lang : "en";
+    document.documentElement.lang = this.lang;
+    this.apply();
+  },
+
+  t(key, ...args) {
+    const v = (I18N[this.lang] && I18N[this.lang][key]) ?? I18N.en[key] ?? key;
+    return typeof v === "function" ? v(...args) : v;
+  },
+
+  apply(root) {
+    const scope = root || document;
+    scope.querySelectorAll("[data-i18n]").forEach((n) => {
+      const text = this.t(n.dataset.i18n);
+      if (n.textContent !== text) n.textContent = text;
+    });
+    scope.querySelectorAll("[data-i18n-title]").forEach((n) => {
+      const text = this.t(n.dataset.i18nTitle);
+      n.dataset.tip = text; // shown by the custom tooltip (no native title tooltips)
+      n.setAttribute("aria-label", text);
+    });
+    scope.querySelectorAll("[data-i18n-placeholder]").forEach((n) => { n.placeholder = this.t(n.dataset.i18nPlaceholder); });
+    if (!root) document.title = this.t("appName");
+  }
+};

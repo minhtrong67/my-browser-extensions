@@ -1,0 +1,5 @@
+{
+  "extName": { "message": "Expressive Note", "description": "Tên tiện ích" },
+  "extDescription": { "message": "Ghi chú nhanh và riêng tư ngay trên trình duyệt. Tự lưu, ghim, thùng rác, nhập và xuất.", "description": "Mô tả tiện ích" },
+  "cmdOpen": { "message": "Mở Expressive Note", "description": "Tên phím tắt" }
+}

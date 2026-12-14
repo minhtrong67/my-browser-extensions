@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" class="no-anim">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Expressive Note</title>
+<script src="js/boot.js"></script>
+<link rel="stylesheet" href="css/fonts.css" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/popup.css" />
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-search" viewBox="0 -960 960 960"><path d="M378-329q-108.16 0-183.08-75Q120-479 120-585t75-181q75-75 181.5-75t181 75Q632-691 632-584.85 632-542 618-502q-14 40-42 75l242 240q9 8.56 9 21.78T818-143q-9 9-22.22 9-13.22 0-21.78-9L533-384q-30 26-69.96 40.5Q423.08-329 378-329Zm-1-60q81.25 0 138.13-57.5Q572-504 572-585t-56.87-138.5Q458.25-781 377-781q-82.08 0-139.54 57.5Q180-666 180-585t57.46 138.5Q294.92-389 377-389Z"/></symbol>
+<symbol id="i-pin" viewBox="0 -960 960 960"><path d="M634-780v332l77 68q5 5 7 10.6 2 5.59 2 11.56v17.16q0 12.68-8.62 21.18-8.63 8.5-21.38 8.5H510v236q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Q450-62.25 450-75v-236H270q-12.75 0-21.37-8.58-8.63-8.59-8.63-21.28v-17.17q0-5.97 2-11.47 2-5.5 7-10.5l71-68v-332h-20q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h354q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-20ZM321-371h312l-59-55v-354H380v354l-59 55Zm156 0Z"/></symbol>
+<symbol id="i-pin-on" viewBox="0 -960 960 960"><path d="M634-780v332l77 68q5 5 7 10.6 2 5.59 2 11.56v17.16q0 12.68-8.62 21.18-8.63 8.5-21.38 8.5H510v236q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Q450-62.25 450-75v-236H270q-12.75 0-21.37-8.58-8.63-8.59-8.63-21.28v-17.17q0-5.97 2-11.47 2-5.5 7-10.5l71-68v-332h-20q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h354q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-20Z"/></symbol>
+<symbol id="i-sun-on" viewBox="0 -960 960 960"><path d="M338.5-338.5Q280-397 280-480t58.5-141.5Q397-680 480-680t141.5 58.5Q680-563 680-480t-58.5 141.5Q563-280 480-280t-141.5-58.5ZM70-450q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32Q57.25-510 70-510h100q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H70Zm720 0q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h100q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H790ZM458.5-768.63Q450-777.25 450-790v-100q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v100q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Zm0 720Q450-57.25 450-70v-100q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v100q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63ZM240-678l-57-56q-9-9-8.63-21.6.37-12.61 8.53-21.5 8.89-8.9 21.5-8.9 12.6 0 21.6 9l56 57q8 9 8 21t-8 20.5q-8 8.5-20.5 8.5t-21.5-8Zm494 495-56-57q-8-9-8-21.38 0-12.37 8.5-20.62 8.5-9 20.5-9t21 9l57 56q9 9 8.63 21.6-.37 12.61-8.53 21.5-8.89 8.9-21.5 8.9-12.6 0-21.6-9Zm-56-495q-9-9-9-21t9-21l56-57q9-9 21.6-8.63 12.61.37 21.5 8.53 8.9 8.89 8.9 21.5 0 12.6-9 21.6l-57 56q-8 8-20.36 8-12.37 0-21.64-8ZM182.9-182.9q-8.9-8.89-8.9-21.5 0-12.6 9-21.6l57-56q8.8-9 20.9-9 12.1 0 20.71 9 9.39 9 9.39 21t-9 21l-56 57q-9 9-21.6 8.63-12.61-.37-21.5-8.53Z"/></symbol>
+<symbol id="i-moon-on" viewBox="0 -960 960 960"><path d="M480-120q-150 0-255-105T120-480q0-135 79.5-229T408-830q20-5 34-1t22 15q8 10 7.5 25t-8.5 35q-9 23-14 47t-5 49q0 90 63 153t153 63q25 0 48.5-4.5T754-461q22-8 38-7t26 9q10 8 13 23t-2 36q-27 121-121 200.5T480-120Z"/></symbol>
+<symbol id="i-auto-on" viewBox="0 -960 960 960"><path d="M346.16-160H220q-24.75 0-42.37-17.63Q160-195.25 160-220v-125.59L68-438q-9-9-13-19.81-4-10.82-4-22Q51-491 55-502q4-11 13-20l92-92.41V-740q0-24.75 17.63-42.38Q195.25-800 220-800h125.59L438-892q9-9 20.5-13t22.7-4q11.19 0 22.02 4.7 10.82 4.69 19.78 13.3l91 91h126q24.75 0 42.38 17.62Q800-764.75 800-740v125.59L892-522q9 9 13 19.81 4 10.82 4 22 0 11.19-4 22.19-4 11-13 20l-92 92.41V-220q0 24.75-17.62 42.37Q764.75-160 740-160H614l-91 90q-8.96 8.13-19.78 12.57Q492.39-53 481.2-53q-11.2 0-22.16-4.43Q448.07-61.87 439-70l-92.84-90ZM402-414h159l32 93q2 8 8.54 12 6.54 4 14.38 4 13.08 0 20.58-10.9 7.5-10.89 2.5-23.1L510-682q-2.24-7.11-8.2-11.05-5.97-3.95-12.68-3.95h-16.41q-6.71 0-12.6 3.95-5.9 3.94-8.11 11.05L323-339q-5 11.9 2 22.95Q332-305 345.54-305q8.46 0 15.54-4.95 7.09-4.95 9.92-13.05l31-91Zm15-48 61.29-163H483l62 163H417Z"/></symbol>
+<symbol id="i-open" viewBox="0 -960 960 960"><path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h249q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H180v600h600v-249q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v249q0 24-18 42t-42 18H180Zm600-617L403-360q-9 9-21 8.5t-21-9.5q-9-9-9-21t9-21l377-377H549q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h261q12.75 0 21.38 8.62Q840-822.75 840-810v261q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-188Z"/></symbol>
+<symbol id="i-add" viewBox="0 -960 960 960"><path d="M450-450H230q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h220v-220q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v220h220q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H510v220q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-220Z"/></symbol>
+<symbol id="i-trash" viewBox="0 -960 960 960"><path d="M261-120q-24.75 0-42.37-17.63Q201-155.25 201-180v-570h-11q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h158q0-13 8.63-21.5 8.62-8.5 21.37-8.5h204q12.75 0 21.38 8.62Q612-822.75 612-810h158q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-11v570q0 24.75-17.62 42.37Q723.75-120 699-120H261Zm438-630H261v570h438v-570ZM418.5-274.63q8.5-8.62 8.5-21.37v-339q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v339q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63Zm166 0q8.5-8.62 8.5-21.37v-339q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v339q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63ZM261-750v570-570Z"/></symbol>
+<symbol id="i-forever" viewBox="0 -960 960 960"><path d="M261-120q-24.75 0-42.37-17.63Q201-155.25 201-180v-570h-11q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h158q0-13 8.63-21.5 8.62-8.5 21.37-8.5h204q12.75 0 21.38 8.62Q612-822.75 612-810h158q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-11v570q0 24.75-17.62 42.37Q723.75-120 699-120H261Zm438-630H261v570h438v-570Zm-438 0v570-570Zm219 330 96 97q10 10 24 10.5t24-10q10-10.5 10-24T624-370l-96-98 96-98q10-10 10-23.5T624-613q-10-10-24-10t-24 10l-96 97-95-97q-10-10-24-10t-24 10q-10 10-10 24t10 24l96 97-96 97q-10 10-10 24t10 24q10 10 24 10t24-10l95-97Z"/></symbol>
+<symbol id="i-restore" viewBox="0 -960 960 960"><path d="M261-120q-24.75 0-42.37-17.63Q201-155.25 201-180v-570h-11q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h158q0-13 8.63-21.5 8.62-8.5 21.37-8.5h204q12.75 0 21.38 8.62Q612-822.75 612-810h158q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-11v570q0 24.75-17.62 42.37Q723.75-120 699-120H261Zm438-630H261v570h438v-570Zm-438 0v570-570Zm189 215v166q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-166l59 63q8.5 9 21.25 9t21.75-9q9-9 9-21t-9-21L501-626q-9-9-21-9t-21 9L348-514q-8 9-8.5 21.1-.5 12.1 8.5 20.9 9 9 21.5 8.5T391-473l59-62Z"/></symbol>
+<symbol id="i-copy" viewBox="0 -960 960 960"><path d="M300-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h440q24 0 42 18t18 42v560q0 24-18 42t-42 18H300Zm0-60h440v-560H300v560ZM180-80q-24 0-42-18t-18-42v-590q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v590h470q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32Q662.75-80 650-80H180Zm120-180v-560 560Z"/></symbol>
+<symbol id="i-dup" viewBox="0 -960 960 960"><path d="M780-160H260q-24 0-42-18t-18-42v-640q0-24 18-42t42-18h323q12.44 0 23.72 5T626-902l196 196q8 8 13 19.28 5 11.28 5 23.72v443q0 24-18 42t-42 18Zm0-502H623q-18.75 0-31.87-13.13Q578-688.25 578-707v-153H260v640h520v-442ZM140-40q-24 0-42-18t-18-42v-589q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v589h468q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32Q620.75-40 608-40H140Zm120-820v198-198 640-640Z"/></symbol>
+<symbol id="i-label" viewBox="0 -960 960 960"><path d="M140-160q-24.75 0-42.37-17.63Q80-195.25 80-220v-520q0-24.75 17.63-42.38Q115.25-800 140-800h471q14.25 0 27 6.37 12.75 6.38 21 17.63l195 260q12 15.68 12 35.84Q866-460 854-444L660-184q-8.25 11.25-21 17.62-12.75 6.38-27 6.38H140Zm0-60h471l195-260-195-260H140v520Zm333-260Z"/></symbol>
+<symbol id="i-io" viewBox="0 -960 960 960"><path d="M331.5-458.5Q323-467 323-480v-286L223-666q-9 9-21 9t-21-9q-9-9-9-21t9-21l151-151q5-5 10-7t11-2q6 0 11 2t10 7l151 151q9 9 9 21t-9 21q-9 9-21 9t-21-9L383-766v286q0 13-8.5 21.5T353-450q-13 0-21.5-8.5ZM596-94q-5-2-10-7L435-252q-9-9-9-21t9-21q9-9 21-9t21 9l100 100v-286q0-13 8.5-21.5T607-510q13 0 21.5 8.5T637-480v286l100-100q9-9 21-9t21 9q9 9 9 21t-9 21L628-101q-5 5-10 7t-11 2q-6 0-11-2Z"/></symbol>
+<symbol id="i-settings" viewBox="0 -960 960 960"><path d="M421-80q-14 0-25-9t-13-23l-15-94q-19-7-40-19t-37-25l-86 40q-14 6-28 1.5T155-226L97-330q-8-13-4.5-27t15.5-23l80-59q-2-9-2.5-20.5T185-480q0-9 .5-20.5T188-521l-80-59q-12-9-15.5-23t4.5-27l58-104q8-13 22-17.5t28 1.5l86 40q16-13 37-25t40-18l15-95q2-14 13-23t25-9h118q14 0 25 9t13 23l15 94q19 7 40.5 18.5T669-710l86-40q14-6 27.5-1.5T804-734l59 104q8 13 4.5 27.5T852-580l-80 57q2 10 2.5 21.5t.5 21.5q0 10-.5 21t-2.5 21l80 58q12 8 15.5 22.5T863-330l-58 104q-8 13-22 17.5t-28-1.5l-86-40q-16 13-36.5 25.5T592-206l-15 94q-2 14-13 23t-25 9H421Zm15-60h88l14-112q33-8 62.5-25t53.5-41l106 46 40-72-94-69q4-17 6.5-33.5T715-480q0-17-2-33.5t-7-33.5l94-69-40-72-106 46q-23-26-52-43.5T538-708l-14-112h-88l-14 112q-34 7-63.5 24T306-642l-106-46-40 72 94 69q-4 17-6.5 33.5T245-480q0 17 2.5 33.5T254-413l-94 69 40 72 106-46q24 24 53.5 41t62.5 25l14 112Zm44-210q54 0 92-38t38-92q0-54-38-92t-92-38q-54 0-92 38t-38 92q0 54 38 92t92 38Zm0-130Z"/></symbol>
+<symbol id="i-check" viewBox="0 -960 960 960"><path d="m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z"/></symbol>
+<symbol id="i-back" viewBox="0 -960 960 960"><path d="m274-450 227 227q9 9 9 21t-9 21q-9 9-21 9t-21-9L181-459q-5-5-7-10t-2-11q0-6 2-11t7-10l278-278q9-9 21-9t21 9q9 9 9 21t-9 21L274-510h496q13 0 21.5 8.5T800-480q0 13-8.5 21.5T770-450H274Z"/></symbol>
+<symbol id="i-sbclose" viewBox="0 -960 960 960"><path d="M663-380v-200q0-9.92-9.5-13.46Q644-597 637-590l-89 89q-9 9-9 21t9 21l89 89q7 7 16.5 3.46T663-380ZM180-120q-24.75 0-42.37-17.63Q120-155.25 120-180v-600q0-24.75 17.63-42.38Q155.25-840 180-840h600q24.75 0 42.38 17.62Q840-804.75 840-780v600q0 24.75-17.62 42.37Q804.75-120 780-120H180Zm147-60v-600H180v600h147Zm60 0h393v-600H387v600Zm-60 0H180h147Z"/></symbol>
+<symbol id="i-sbopen" viewBox="0 -960 960 960"><path d="M527-580v200q0 9.92 9.5 13.46Q546-363 553-370l89-89q9-9 9-21t-9-21l-89-89q-7-7-16.5-3.46T527-580ZM180-120q-24.75 0-42.37-17.63Q120-155.25 120-180v-600q0-24.75 17.63-42.38Q155.25-840 180-840h600q24.75 0 42.38 17.62Q840-804.75 840-780v600q0 24.75-17.62 42.37Q804.75-120 780-120H180Zm147-60v-600H180v600h147Zm60 0h393v-600H387v600Zm-60 0H180h147Z"/></symbol>
+<symbol id="i-json" viewBox="0 -960 960 960"><path d="M600-160q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h90q21.25 0 35.63-14.38Q740-248.75 740-270v-100q0-37 22.5-66t57.5-40v-8q-35-10-57.5-39.5T740-590v-100q0-21.25-14.37-35.63Q711.25-740 690-740h-90q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h90q45.83 0 77.92 32.08Q800-735.83 800-690v100q0 21.25 14.38 35.62Q828.75-540 850-540q12.75 0 21.38 8.65 8.62 8.64 8.62 21.42v60.15q0 12.78-8.62 21.28-8.63 8.5-21.38 8.5-21.25 0-35.62 14.37Q800-391.25 800-370v100q0 45.83-32.08 77.92Q735.83-160 690-160h-90Zm-330 0q-45.83 0-77.92-32.08Q160-224.17 160-270v-100q0-21.25-14.37-35.63Q131.25-420 110-420q-12.75 0-21.37-8.65Q80-437.29 80-450.07v-60.15q0-12.78 8.63-21.28Q97.25-540 110-540q21.25 0 35.63-14.38Q160-568.75 160-590v-100q0-45.83 32.08-77.92Q224.17-800 270-800h90q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-90q-21.25 0-35.62 14.37Q220-711.25 220-690v100q0 37-22.5 66.5T140-484v8q35 11 57.5 40t22.5 66v100q0 21.25 14.38 35.62Q248.75-220 270-220h90q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5h-90Z"/></symbol>
+<symbol id="i-csv" viewBox="0 -960 960 960"><path d="M780-121H180q-24 0-42-18t-18-42v-599q0-24 18-42t42-18h600q24 0 42 18t18 42v599q0 24-18 42t-42 18ZM180-639h600v-141H180v141Zm130 60H180v398h130v-398Zm340 0v398h130v-398H650Zm-60 0H370v398h220v-398Z"/></symbol>
+<symbol id="i-md" viewBox="0 -960 960 960"><path d="m610-475-27-27q-9-9-21-8.5t-21 9.5q-9 9-9 21t9 21l78 78q9 9 21 9t21-9l78-78q9-9 9-21t-9-21q-9-9-21.5-9t-21.5 9l-26 26v-95q0-13-8.5-21.5T640-600q-13 0-21.5 8.5T610-570v95ZM140-160q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H140Zm0-60h680v-520H140v520Zm0 0v-520 520Zm129-330h53v102q0 10.83 7.12 17.92 7.11 7.08 18 7.08 10.88 0 17.88-7.08 7-7.09 7-17.92v-102h60v165q0 10.83 7.12 17.92 7.11 7.08 18 7.08 10.88 0 17.88-7.08 7-7.09 7-17.92v-175q0-14-13-27t-27-13H259q-14 0-27 13t-13 27v175q0 10.83 7.12 17.92 7.11 7.08 18 7.08 10.88 0 17.88-7.08 7-7.09 7-17.92v-165Z"/></symbol>
+<symbol id="i-txt" viewBox="0 -960 960 960"><path d="M180-180h600v-375L555-780H180v600Zm0 60q-24.75 0-42.37-17.63Q120-155.25 120-180v-600q0-24.75 17.63-42.38Q155.25-840 180-840h375q12.44 0 23.72 5T598-822l224 224q8 8 13 19.28 5 11.28 5 23.72v375q0 24.75-17.62 42.37Q804.75-120 780-120H180Zm129-171h342q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H309q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Zm0-159h342q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H309q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Zm0-159h216q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H309q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5ZM180-180v-600 600Z"/></symbol>
+<symbol id="i-upload" viewBox="0 -960 960 960"><path d="M220-160q-24 0-42-18t-18-42v-113q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v113h520v-113q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v113q0 24-18 42t-42 18H220Zm230-524-99 99q-8.8 9-20.9 8.5-12.1-.5-21.49-9.5-8.61-9-8.61-21.5t9-21.5l150-150q5-5 10.13-7 5.14-2 11-2 5.87 0 10.87 2 5 2 10 7l151 151q9 9 9 21t-8.61 21q-9.39 9-21.89 9t-21.5-9l-99-98v341q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-341Z"/></symbol>
+<symbol id="i-sort" viewBox="0 -960 960 960"><path d="M150-240q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h180q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Zm0-210q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h420q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Zm0-210q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h660q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Z"/></symbol>
+<symbol id="i-close" viewBox="0 -960 960 960"><path d="M480-438 270-228q-9 9-21 9t-21-9q-9-9-9-21t9-21l210-210-210-210q-9-9-9-21t9-21q9-9 21-9t21 9l210 210 210-210q9-9 21-9t21 9q9 9 9 21t-9 21L522-480l210 210q9 9 9 21t-9 21q-9 9-21 9t-21-9L480-438Z"/></symbol>
+<symbol id="i-sun" viewBox="0 -960 960 960"><path d="M579-380.76q41-40.77 41-99Q620-538 579.24-579q-40.77-41-99-41Q422-620 381-579.24q-41 40.77-41 99Q340-422 380.76-381q40.77 41 99 41Q538-340 579-380.76ZM338.5-338.5Q280-397 280-480t58.5-141.5Q397-680 480-680t141.5 58.5Q680-563 680-480t-58.5 141.5Q563-280 480-280t-141.5-58.5ZM70-450q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32Q57.25-510 70-510h100q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H70Zm720 0q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h100q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H790ZM458.5-768.63Q450-777.25 450-790v-100q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v100q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Zm0 720Q450-57.25 450-70v-100q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v100q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63ZM240-678l-57-56q-9-9-8.63-21.6.37-12.61 8.53-21.5 8.89-8.9 21.5-8.9 12.6 0 21.6 9l56 57q8 9 8 21t-8 20.5q-8 8.5-20.5 8.5t-21.5-8Zm494 495-56-57q-8-9-8-21.38 0-12.37 8.5-20.62 8.5-9 20.5-9t21 9l57 56q9 9 8.63 21.6-.37 12.61-8.53 21.5-8.89 8.9-21.5 8.9-12.6 0-21.6-9Zm-56-495q-9-9-9-21t9-21l56-57q9-9 21.6-8.63 12.61.37 21.5 8.53 8.9 8.89 8.9 21.5 0 12.6-9 21.6l-57 56q-8 8-20.36 8-12.37 0-21.64-8ZM182.9-182.9q-8.9-8.89-8.9-21.5 0-12.6 9-21.6l57-56q8.8-9 20.9-9 12.1 0 20.71 9 9.39 9 9.39 21t-9 21l-56 57q-9 9-21.6 8.63-12.61-.37-21.5-8.53ZM480-480Z"/></symbol>
+<symbol id="i-moon" viewBox="0 -960 960 960"><path d="M480-120q-150 0-255-105T120-480q0-135 79.5-229T408-830q20-5 34-1t22 15q8 10 7.5 25t-8.5 35q-9 23-14 47t-5 49q0 90 63 153t153 63q25 0 48.5-4.5T754-461q22-8 38-7t26 9q10 8 13 23t-2 36q-27 121-121 200.5T480-120Zm0-60q109 0 190-67.5T771-406q-25 11-53.5 16.5T660-384q-115 0-195.5-80.5T384-660q0-24 5-51.5t18-62.5q-98 27-162.5 109.5T180-480q0 125 87.5 212.5T480-180Zm-4-297Z"/></symbol>
+<symbol id="i-auto" viewBox="0 -960 960 960"><path d="M402-414h159l32 93q2 8 8.54 12 6.54 4 14.38 4 13.08 0 20.58-10.9 7.5-10.89 2.5-23.1L510-682q-2.24-7.11-8.2-11.05-5.97-3.95-12.68-3.95h-16.41q-6.71 0-12.6 3.95-5.9 3.94-8.11 11.05L323-339q-5 11.9 2 22.95Q332-305 345.54-305q8.46 0 15.54-4.95 7.09-4.95 9.92-13.05l31-91Zm15-48 61.29-163H483l62 163H417Zm-70.84 302H220q-24.75 0-42.37-17.63Q160-195.25 160-220v-125.59L68-438q-9-9-13-19.81-4-10.82-4-22Q51-491 55-502q4-11 13-20l92-92.41V-740q0-24.75 17.63-42.38Q195.25-800 220-800h125.59L438-892q9-9 20.5-13t22.7-4q11.19 0 22.02 4.7 10.82 4.69 19.78 13.3l91 91h126q24.75 0 42.38 17.62Q800-764.75 800-740v125.59L892-522q9 9 13 19.81 4 10.82 4 22 0 11.19-4 22.19-4 11-13 20l-92 92.41V-220q0 24.75-17.62 42.37Q764.75-160 740-160H614l-91 90q-8.96 8.13-19.78 12.57Q492.39-53 481.2-53q-11.2 0-22.16-4.43Q448.07-61.87 439-70l-92.84-90ZM370-220l111 107 107.92-107H740v-151l109-109-109-109v-151H589L481-849 371-740H220v151L111-480l109 109v151h150Zm110-261Z"/></symbol>
+<symbol id="i-shield" viewBox="0 -960 960 960"><path d="M470.12-85q-4.56-1-9.12-3-139-47-220-168.5t-81-266.61V-719q0-19.26 10.88-34.66Q181.75-769.07 199-776l260-97q11-4 21-4t21 4l260 97q17.25 6.93 28.13 22.34Q800-738.26 800-719v195.89Q800-378 719-256.5T499-88q-4.56 2-9.12 3T480-84q-5.32 0-9.88-1Zm9.88-58q115-38 187.5-143.5T740-523v-196l-260-98-260 98v196q0 131 72.5 236.5T480-143Zm0-337Z"/></symbol>
+<symbol id="i-write" viewBox="0 -960 960 960"><path d="M190-410q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h240q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H190Zm0-165q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h410q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H190Zm0-165q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h410q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H190Zm330 550v-81q0-5.57 2-10.78 2-5.22 7-10.22l211.61-210.77q9.11-9.12 20.25-13.18Q772-520 783-520q12 0 23 4.5t20 13.5l37 37q9 9 13 20t4 22q0 11-4.5 22.5t-13.58 20.62L652-169q-5 5-10.22 7-5.21 2-10.78 2h-81q-12.75 0-21.37-8.63Q520-177.25 520-190Zm300-233-37-37 37 37ZM580-220h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z"/></symbol>
+<symbol id="i-down" viewBox="0 -960 960 960"><path d="M469-358q-5-2-10-7L261-563q-9-9-8.5-21.5T262-606q9-9 21.5-9t21.5 9l175 176 176-176q9-9 21-8.5t21 9.5q9 9 9 21.5t-9 21.5L501-365q-5 5-10 7t-11 2q-6 0-11-2Z"/></symbol>
+<symbol id="i-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+<symbol id="i-claude" viewBox="0 0 24 24"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol>
+
+</svg>
+
+<div id="app">
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar" id="sidebar"><div class="sidebar-in">
+    <div class="sidebar-head">
+      <img src="icons/icon48.png" alt="" class="logo" width="36" height="36" />
+      <h1 data-i18n="appName">Expressive Note</h1>
+      <button class="icon-btn ripple" id="sidebarClose" type="button" data-i18n-title="hideSidebar"><svg class="icon"><use href="#i-sbclose"/></svg></button>
+    </div>
+
+    <div class="search-field">
+      <svg class="icon"><use href="#i-search"/></svg>
+      <input type="search" id="searchInput" data-i18n-placeholder="searchPlaceholder" autocomplete="off" />
+      <button class="icon-btn small ripple is-off" id="searchClear" type="button" data-i18n-title="clearSearch"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
+    </div>
+
+    <div class="cbg" id="viewSeg" role="tablist">
+      <button class="seg" type="button" role="tab" data-view="active" aria-checked="true"><span data-i18n="allNotes">All</span></button>
+      <button class="seg" type="button" role="tab" data-view="pinned" aria-checked="false"><span data-i18n="pinnedNotes">Pinned</span></button>
+      <button class="seg" type="button" role="tab" data-view="trash" aria-checked="false"><span data-i18n="viewTrash">Trash</span></button>
+    </div>
+
+    <div class="select" id="sortSelect">
+      <button class="select-btn ripple" id="sortBtn" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="sortLabel">
+        <svg class="icon icon-sm"><use href="#i-sort"/></svg><span id="sortValue"></span><svg class="icon icon-sm caret"><use href="#i-down"/></svg>
+      </button>
+      <div class="menu select-menu" id="sortMenu" role="listbox">
+        <button class="menu-item ripple" type="button" role="option" data-value="updated"><svg class="icon icon-sm opt-check"><use href="#i-check"/></svg><span data-i18n="sortUpdated">Last edited</span></button>
+        <button class="menu-item ripple" type="button" role="option" data-value="created"><svg class="icon icon-sm opt-check"><use href="#i-check"/></svg><span data-i18n="sortCreated">Date created</span></button>
+        <button class="menu-item ripple" type="button" role="option" data-value="title"><svg class="icon icon-sm opt-check"><use href="#i-check"/></svg><span data-i18n="sortTitle">Title A–Z</span></button>
+      </div>
+    </div>
+
+    <div class="notes-list" id="notesList" role="list"></div>
+
+    <div class="reveal is-collapsed" id="trashActionReveal"><div class="reveal-in">
+      <button class="btn text danger block ripple" id="btnEmptyTrash" type="button"><svg class="icon"><use href="#i-forever"/></svg><span data-i18n="emptyTrash">Empty trash</span></button>
+    </div></div>
+    <button class="fab ripple" id="btnNewNote" type="button" data-i18n-title="newNote" data-kbd="Alt+N"><svg class="icon"><use href="#i-add"/></svg><span data-i18n="newNote">New note</span></button>
+  </div></aside>
+
+  <!-- ===== Editor ===== -->
+  <main class="editor-area">
+    <header class="topbar">
+      <button class="icon-btn ripple is-off" id="sidebarOpen" type="button" data-i18n-title="showSidebar"><svg class="icon"><use href="#i-sbopen"/></svg></button>
+      <span class="save-indicator" id="saveIndicator"><svg class="icon icon-sm"><use href="#i-check"/></svg><span data-i18n="saved">Saved</span></span>
+      <span class="spacer"></span>
+      <div class="note-actions is-off" id="noteActions">
+        <button class="icon-btn toggle ripple" id="btnPin" type="button" aria-pressed="false" data-kbd="Alt+P"><svg class="icon ico-off"><use href="#i-pin"/></svg><svg class="icon ico-on"><use href="#i-pin-on"/></svg></button>
+        <button class="icon-btn ripple" id="btnColor" type="button" data-i18n-title="labelColor"><svg class="icon"><use href="#i-label"/></svg></button>
+        <button class="icon-btn ripple" id="btnDuplicate" type="button" data-i18n-title="duplicate"><svg class="icon"><use href="#i-dup"/></svg></button>
+        <button class="icon-btn ripple" id="btnCopy" type="button" data-i18n-title="copyContent"><svg class="icon ico-off"><use href="#i-copy"/></svg><svg class="icon ico-on"><use href="#i-check"/></svg></button>
+        <button class="icon-btn danger ripple" id="btnDelete" type="button" data-i18n-title="moveToTrash"><svg class="icon"><use href="#i-trash"/></svg></button>
+        <span class="divider-v"></span>
+      </div>
+      <button class="icon-btn ripple" id="btnImportExport" type="button" data-i18n-title="importExport"><svg class="icon"><use href="#i-io"/></svg></button>
+      <button class="icon-btn ripple" id="btnSettings" type="button" data-i18n-title="settings"><svg class="icon"><use href="#i-settings"/></svg></button>
+    </header>
+
+    <div class="menu" id="colorMenu" role="menu">
+      <button class="menu-item ripple" type="button" data-color=""><span class="dot none"></span><span data-i18n="colorNone">No label</span></button>
+      <button class="menu-item ripple" type="button" data-color="red"><span class="dot" style="background:var(--tag-red)"></span><span data-i18n="colorRed">Red</span></button>
+      <button class="menu-item ripple" type="button" data-color="orange"><span class="dot" style="background:var(--tag-orange)"></span><span data-i18n="colorOrange">Orange</span></button>
+      <button class="menu-item ripple" type="button" data-color="yellow"><span class="dot" style="background:var(--tag-yellow)"></span><span data-i18n="colorYellow">Yellow</span></button>
+      <button class="menu-item ripple" type="button" data-color="green"><span class="dot" style="background:var(--tag-green)"></span><span data-i18n="colorGreen">Green</span></button>
+      <button class="menu-item ripple" type="button" data-color="blue"><span class="dot" style="background:var(--tag-blue)"></span><span data-i18n="colorBlue">Blue</span></button>
+      <button class="menu-item ripple" type="button" data-color="purple"><span class="dot" style="background:var(--tag-purple)"></span><span data-i18n="colorPurple">Purple</span></button>
+    </div>
+
+    <div class="menu wide" id="ieMenu" role="menu">
+      <div class="menu-label" data-i18n="exportLabel">Export</div>
+      <button class="menu-item two-line ripple" type="button" id="ieExportJson"><svg class="icon"><use href="#i-json"/></svg><div><span data-i18n="exportJson"></span><small data-i18n="exportJsonDesc"></small></div></button>
+      <button class="menu-item two-line ripple" type="button" id="ieExportCsv"><svg class="icon"><use href="#i-csv"/></svg><div><span data-i18n="exportCsv"></span><small data-i18n="exportCsvDesc"></small></div></button>
+      <button class="menu-item two-line ripple" type="button" id="ieExportMd"><svg class="icon"><use href="#i-md"/></svg><div><span data-i18n="exportMd"></span><small data-i18n="exportMdDesc"></small></div></button>
+      <button class="menu-item two-line ripple" type="button" id="ieExportTxt"><svg class="icon"><use href="#i-txt"/></svg><div><span data-i18n="exportTxt"></span><small data-i18n="exportTxtDesc"></small></div></button>
+      <div class="menu-sep"></div>
+      <div class="menu-label" data-i18n="importLabel">Import</div>
+      <button class="menu-item two-line ripple" type="button" id="ieImportJson"><svg class="icon"><use href="#i-upload"/></svg><div><span data-i18n="importJson"></span><small data-i18n="importJsonDesc"></small></div></button>
+      <button class="menu-item two-line ripple" type="button" id="ieImportCsv"><svg class="icon"><use href="#i-upload"/></svg><div><span data-i18n="importCsv"></span><small data-i18n="importCsvDesc"></small></div></button>
+      <button class="menu-item two-line ripple" type="button" id="ieImportTxt"><svg class="icon"><use href="#i-upload"/></svg><div><span data-i18n="importTxt"></span><small data-i18n="importTxtDesc"></small></div></button>
+      <input type="file" id="fileJson" accept=".json,application/json" hidden />
+      <input type="file" id="fileCsv" accept=".csv,text/csv" hidden />
+      <input type="file" id="fileTxt" accept=".txt,.md,text/plain,text/markdown" multiple hidden />
+    </div>
+
+    <section class="pane is-active" id="editorBody">
+      <input type="text" class="title-input" id="titleInput" data-i18n-placeholder="titlePlaceholder" maxlength="120" autocomplete="off" />
+      <textarea class="content-input" id="contentInput" spellcheck="false" data-i18n-placeholder="contentPlaceholder"></textarea>
+      <div class="word-count" id="wordCount"></div>
+    </section>
+
+    <section class="pane empty-state" id="emptyState">
+      <span class="badge-cookie"><svg class="icon icon-lg"><use href="#i-write"/></svg></span>
+      <h2 id="emptyTitle"></h2><p id="emptyDesc"></p>
+    </section>
+
+    <section class="pane trash-preview" id="trashPreview">
+      <div class="trash-head"><h2 id="trashTitle"></h2><span class="value-chip" id="trashDays"></span></div>
+      <p class="trash-body" id="trashBody"></p>
+      <div class="trash-actions">
+        <button class="btn tonal ripple" id="btnRestore" type="button"><svg class="icon"><use href="#i-restore"/></svg><span data-i18n="restore">Restore</span></button>
+        <button class="btn text danger ripple" id="btnForever" type="button"><svg class="icon"><use href="#i-forever"/></svg><span data-i18n="deleteForever">Delete forever</span></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Settings (slides over the popup) ===== -->
+  <aside class="settings-panel" id="settingsPanel" aria-hidden="true" inert>
+    <header class="panel-bar">
+      <button class="icon-btn ripple" id="settingsBack" type="button" data-i18n-title="back"><svg class="icon"><use href="#i-back"/></svg></button>
+      <h1 data-i18n="settings">Settings</h1>
+    </header>
+    <div class="panel-body"><div class="panel-col">
+      <h3 class="section-label" data-i18n="secAppearance">Appearance</h3>
+      <section class="card list">
+        <div class="row stack">
+          <span class="row-title" data-i18n="theme">Theme</span>
+          <div class="cbg" id="themeSeg" role="radiogroup">
+            <button class="seg" type="button" role="radio" data-value="light"><svg class="icon icon-sm ico-off"><use href="#i-sun"/></svg><svg class="icon icon-sm ico-on"><use href="#i-sun-on"/></svg><span data-i18n="themeLight">Light</span></button>
+            <button class="seg" type="button" role="radio" data-value="dark"><svg class="icon icon-sm ico-off"><use href="#i-moon"/></svg><svg class="icon icon-sm ico-on"><use href="#i-moon-on"/></svg><span data-i18n="themeDark">Dark</span></button>
+            <button class="seg" type="button" role="radio" data-value="system"><svg class="icon icon-sm ico-off"><use href="#i-auto"/></svg><svg class="icon icon-sm ico-on"><use href="#i-auto-on"/></svg><span data-i18n="themeSystem">System</span></button>
+          </div>
+        </div>
+        <label class="row">
+          <span class="row-text"><span class="row-title" data-i18n="systemFont">System font</span><span class="row-sub" data-i18n="systemFontSub">Use your device’s font</span></span>
+          <input type="checkbox" class="switch" id="optSystemFont" role="switch" />
+        </label>
+      </section>
+
+      <h3 class="section-label" data-i18n="secColor">Colour</h3>
+      <section class="card list">
+        <label class="row">
+          <span class="row-text"><span class="row-title" data-i18n="materialYou">Material You</span><span class="row-sub" id="materialYouSub" data-i18n="materialYouSub">Match your system accent</span></span>
+          <input type="checkbox" class="switch" id="optMaterialYou" role="switch" />
+        </label>
+        <div class="reveal" id="swatchReveal"><div class="reveal-in">
+          <div class="swatches" id="swatches" role="radiogroup" aria-label="Accent colour"></div>
+        </div></div>
+      </section>
+
+      <h3 class="section-label" data-i18n="secLang">Language</h3>
+      <section class="card">
+        <div class="cbg" id="langSeg" role="radiogroup">
+          <button class="seg" type="button" role="radio" data-value="en" data-i18n="langEn">English</button>
+          <button class="seg" type="button" role="radio" data-value="vi" data-i18n="langVi">Tiếng Việt</button>
+          <button class="seg" type="button" role="radio" data-value="system" data-i18n="langSystem">System</button>
+        </div>
+      </section>
+
+      <h3 class="section-label" data-i18n="secAbout">About</h3>
+      <section class="card about">
+        <div class="about-head">
+          <img src="icons/icon128.png" alt="" width="56" height="56" />
+          <div><h2>Expressive Note</h2><p><span data-i18n="version">Version</span> <span id="versionLabel"></span></p></div>
+        </div>
+        <ul class="about-list">
+          <li><a class="about-link ripple" href="https://github.com/minhtrong67" target="_blank" rel="noopener" data-i18n-title="openGithub"><span class="about-ico"><svg class="icon icon-sm"><use href="#i-github"/></svg></span><span class="about-text"><span class="about-k" data-i18n="author">Author</span><strong>minhtrong67</strong></span><svg class="icon icon-sm about-open"><use href="#i-open"/></svg></a></li>
+          <li><span class="about-ico claude"><svg class="icon icon-sm"><use href="#i-claude"/></svg></span><span class="about-text"><span class="about-k" data-i18n="aiSupport">AI support</span><strong>Claude Sonnet 5.5</strong></span></li>
+          <li><span class="about-ico"><svg class="icon icon-sm"><use href="#i-shield"/></svg></span><span class="about-text"><span class="about-k" data-i18n="privacy">Privacy</span><strong data-i18n="privacyText">Notes stay on your device.</strong></span></li>
+        </ul>
+      </section>
+    </div></div>
+  </aside>
+
+  <!-- ===== Dialog ===== -->
+  <div class="scrim" id="dialogScrim">
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitle">
+      <div class="dialog-icon" id="dlgIcon"></div>
+      <h3 id="dlgTitle"></h3>
+      <p id="dlgDesc"></p>
+      <div class="dialog-extra" id="dlgExtra">
+        <label class="radio"><input type="radio" name="importMode" value="merge" checked /><span data-i18n="importMerge">Add to my notes</span></label>
+        <label class="radio"><input type="radio" name="importMode" value="replace" /><span data-i18n="importReplace">Replace my notes</span></label>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn text ripple" id="dlgCancel" type="button" data-i18n="cancel">Cancel</button>
+        <button class="btn filled ripple" id="dlgOk" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tooltip" id="tooltip" role="tooltip"></div>
+
+  <div class="snackbar" id="snackbar" role="status" aria-live="polite">
+    <span id="snackbarText"></span>
+    <button class="snackbar-action ripple" id="snackbarAction" type="button" hidden></button>
+  </div>
+</div>
+
+<script src="js/mcu.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

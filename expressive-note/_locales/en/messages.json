@@ -1,0 +1,5 @@
+{
+  "extName": { "message": "Expressive Note", "description": "Extension name" },
+  "extDescription": { "message": "Fast, private notes in your browser. Autosave, pin, trash, import and export.", "description": "Extension description" },
+  "cmdOpen": { "message": "Open Expressive Note", "description": "Keyboard shortcut label" }
+}
