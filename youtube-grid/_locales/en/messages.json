@@ -1,14 +1,5 @@
 {
-  "extName": {
-    "message": "YouTube Grid",
-    "description": "Extension name shown in the Chrome Web Store and chrome://extensions"
-  },
-  "extDescription": {
-    "message": "Choose how many video columns YouTube shows and declutter Shorts, comments and end cards. Fluent design, English & Vietnamese.",
-    "description": "Extension description (max 132 characters)"
-  },
-  "cmdToggle": {
-    "message": "Toggle custom column count on/off",
-    "description": "Keyboard shortcut description"
-  }
+  "extName": { "message": "YouTube Grid", "description": "Extension name" },
+  "extDescription": { "message": "Choose how many video columns YouTube shows, and hide Shorts, comments and end cards.", "description": "Extension description" },
+  "cmdToggle": { "message": "Toggle custom columns", "description": "Keyboard shortcut label" }
 }
