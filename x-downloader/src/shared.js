@@ -77,7 +77,7 @@
       'dlg.resetTitle': 'Reset all settings?', 'dlg.resetBody': 'Every option returns to its default. Your activity log is kept.', 'dlg.cancel': 'Cancel',
 
       'popup.enable': 'Download button', 'popup.on': 'On', 'popup.off': 'Off',
-      'popup.settings': 'Settings', 'popup.settingsDesc': 'Folder, file name, theme and more',
+      'popup.settings': 'Settings', 'popup.settingsDesc': 'Folder, file name, theme',
       'popup.errors': '{n} recent error(s)', 'popup.view': 'View',
       'tip.title': 'Quick start', 'tip.body': 'Click the download icon on a post, or hover it and press {key}. Right-click to pick items.', 'tip.ok': 'Got it',
 
@@ -146,7 +146,7 @@
       'dlg.resetTitle': 'Đặt lại toàn bộ cài đặt?', 'dlg.resetBody': 'Mọi tuỳ chọn về mặc định. Nhật ký vẫn được giữ.', 'dlg.cancel': 'Huỷ',
 
       'popup.enable': 'Nút tải xuống', 'popup.on': 'Bật', 'popup.off': 'Tắt',
-      'popup.settings': 'Cài đặt', 'popup.settingsDesc': 'Thư mục, tên tệp, giao diện và hơn thế',
+      'popup.settings': 'Cài đặt', 'popup.settingsDesc': 'Thư mục, tên tệp, giao diện',
       'popup.errors': '{n} lỗi gần đây', 'popup.view': 'Xem',
       'tip.title': 'Bắt đầu nhanh', 'tip.body': 'Bấm biểu tượng tải trên bài đăng, hoặc rê chuột lên bài rồi nhấn {key}. Bấm chuột phải để chọn từng mục.', 'tip.ok': 'Đã hiểu',
 

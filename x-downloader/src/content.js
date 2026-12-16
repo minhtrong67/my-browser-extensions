@@ -88,15 +88,72 @@
   }
 
   // ---- id bài đăng / media ----
+  // Khoá media (tên tệp ảnh/poster trên twimg) của các ảnh trong bài, bỏ avatar và emoji
+  function mediaKeys(article) {
+    const keys = [];
+    if (!article) return keys;
+    for (const el of article.querySelectorAll('img[src*="twimg.com"],video[poster*="twimg.com"]')) {
+      const u = el.getAttribute('src') || el.getAttribute('poster') || '';
+      if (/\/(?:profile_images|emoji|profile_banners)\//.test(u)) continue;
+      const m = u.split('?')[0].match(/\/([\w-]+)(?:\.\w+)?$/);
+      if (m) keys.push(m[1]);
+    }
+    return keys;
+  }
+
+  // Tìm bài trong bộ nhớ đệm theo media đang hiển thị (dùng khi trang không có liên kết /status/)
+  function idFromMedia(article) {
+    const keys = mediaKeys(article);
+    if (!keys.length) return null;
+    for (const [id, e] of cache) {
+      if (e.tw.media.some((m) => keys.some((k) => (m.url || '').includes(k) || (m.thumb || '').includes(k)))) return id;
+    }
+    return null;
+  }
+
   function tweetId(article) {
     if (article) {
+      // 1) liên kết thời gian của bài (chuẩn trên timeline)
       for (const tm of article.querySelectorAll(SEL.timeLink)) {
         const m = tm.closest('a').getAttribute('href').match(/\/status\/(\d+)/);
         if (m) return m[1];
       }
+      // 2) bất kỳ liên kết /status/ nào không nằm trong bài trích dẫn (vd. trang /i/timeline, thông báo)
+      for (const a of article.querySelectorAll('a[href*="/status/"]')) {
+        if (a.closest('[data-testid="quoteTweet"],[role="link"][tabindex]')) continue;
+        const m = a.getAttribute('href').match(/\/status\/(\d+)/);
+        if (m) return m[1];
+      }
+      // 3) đối chiếu media với dữ liệu đã bắt được từ API của X
+      const byMedia = idFromMedia(article);
+      if (byMedia) return byMedia;
     }
     const m = location.pathname.match(/\/status\/(\d+)/);
     return m ? m[1] : null;
+  }
+
+  // Phương án cuối: lấy thẳng ảnh đang hiển thị (chỉ ảnh, video cần dữ liệu từ API)
+  function domItems(id, article) {
+    if (!article) return [];
+    const seen = new Set(), media = [];
+    for (const im of article.querySelectorAll('[data-testid="tweetPhoto"] img')) {
+      let u;
+      try { u = new URL(im.currentSrc || im.src); } catch (_) { continue; }
+      const key = (u.pathname.match(/\/media\/([\w-]+)/) || [])[1];
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      const ext = u.searchParams.get('format') || 'jpg';
+      const url = `https://pbs.twimg.com/media/${key}.${ext}`;
+      media.push({ type: 'photo', url, thumb: url });
+    }
+    if (!media.length) return [];
+    const handle = ((article.querySelector('[data-testid="User-Name"] a[href^="/"]') || {}).getAttribute?.('href') || '').split('/')[1] || 'x';
+    const tw = {
+      id, screenName: handle, name: handle, quotedId: '', media,
+      text: (article.querySelector(SEL.tweetText) || {}).textContent || '',
+      createdAt: (article.querySelector('time') || {}).getAttribute?.('datetime') || ''
+    };
+    return media.map((m, i) => ({ tweet: tw, index: i + 1, media: m, quote: false }));
   }
 
   // Gom media của bài chính và bài được trích dẫn (nếu có)
@@ -141,9 +198,10 @@
     setState(btn, 'busy');
     if (btn) btn.classList.add('xd-busy');
     try {
-      const id = tweetId(article);
+      const id = tweetId(article) || mediaKeys(article)[0];
       if (!id) { toast(L('toast.none'), 'warning'); finishBtn(btn); return; }
       let items = await resolveItems(id);
+      if (!items.length) items = domItems(id, article);
       const inModal = article && article.closest(SEL.modal);
       const mm = location.pathname.match(/\/(?:photo|video)\/(\d+)/);
       if (inModal && mm) items = items.filter((it) => !it.quote && it.index === Number(mm[1]));

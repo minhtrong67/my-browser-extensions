@@ -35,7 +35,7 @@
         <h2 class="group-title" data-i18n="grp.save"></h2>
         <div class="list">
           <div class="item wrap">
-            <i class="row-ic" data-icon="folder"></i>
+            <span class="row-ic"><i data-icon="folder"></i></span>
             <div class="row-text">
               <label class="row-title" for="saveFolder" data-i18n="path.title"></label>
               <span class="row-desc" id="pathHint"></span>
@@ -49,7 +49,7 @@
 
           <details class="item" id="nameExp">
             <summary>
-              <i class="row-ic" data-icon="file-pen-line"></i>
+              <span class="row-ic"><i data-icon="file-pen-line"></i></span>
               <span class="row-text"><span class="row-title" data-i18n="file.title"></span><span class="row-desc" id="nameDesc"></span></span>
               <i class="chev" data-icon="chevron-down"></i>
             </summary>
@@ -63,7 +63,7 @@
           </details>
 
           <label class="item">
-            <i class="row-ic" data-icon="save"></i>
+            <span class="row-ic"><i data-icon="save"></i></span>
             <span class="row-text"><span class="row-title" data-i18n="ask.title"></span><span class="row-desc" data-i18n="ask.desc"></span></span>
             <span class="switch"><input type="checkbox" id="askWhere" role="switch"><span class="sw-track"><span class="sw-handle"><i data-icon="check"></i></span></span></span>
           </label>
@@ -72,12 +72,12 @@
         <h2 class="group-title" data-i18n="grp.behavior"></h2>
         <div class="list">
           <label class="item">
-            <i class="row-ic" data-icon="image"></i>
+            <span class="row-ic"><i data-icon="image"></i></span>
             <span class="row-text"><span class="row-title" data-i18n="thumb.title"></span><span class="row-desc" data-i18n="thumb.desc"></span></span>
             <span class="switch"><input type="checkbox" id="downloadThumbnail" role="switch"><span class="sw-track"><span class="sw-handle"><i data-icon="check"></i></span></span></span>
           </label>
           <div class="item wrap">
-            <i class="row-ic" data-icon="layers"></i>
+            <span class="row-ic"><i data-icon="layers"></i></span>
             <span class="row-text"><span class="row-title" id="lblMulti" data-i18n="multi.title"></span><span class="row-desc" data-i18n="multi.desc"></span></span>
             <div class="row-ctl"><div class="seg" id="multiMode" role="radiogroup" aria-labelledby="lblMulti">
               <button type="button" role="radio" data-value="all" data-i18n="multi.all"></button>
@@ -85,7 +85,7 @@
             </div></div>
           </div>
           <label class="item">
-            <i class="row-ic" data-icon="eye"></i>
+            <span class="row-ic"><i data-icon="eye"></i></span>
             <span class="row-text"><span class="row-title" data-i18n="reveal.title"></span><span class="row-desc" data-i18n="reveal.desc"></span></span>
             <span class="switch"><input type="checkbox" id="autoReveal" role="switch"><span class="sw-track"><span class="sw-handle"><i data-icon="check"></i></span></span></span>
           </label>
@@ -94,7 +94,7 @@
         <h2 class="group-title" data-i18n="grp.shortcut"></h2>
         <div class="list">
           <label class="item">
-            <i class="row-ic" data-icon="keyboard"></i>
+            <span class="row-ic"><i data-icon="keyboard"></i></span>
             <span class="row-text"><span class="row-title" data-i18n="sc.title"></span><span class="row-desc" data-i18n="sc.desc"></span></span>
             <span class="switch"><input type="checkbox" id="shortcutEnabled" role="switch"><span class="sw-track"><span class="sw-handle"><i data-icon="check"></i></span></span></span>
           </label>
@@ -117,7 +117,7 @@
         </header>
         <div class="list">
           <div class="item wrap">
-            <i class="row-ic" data-icon="languages"></i>
+            <span class="row-ic"><i data-icon="languages"></i></span>
             <span class="row-text"><span class="row-title" id="lblLang" data-i18n="ap.lang"></span><span class="row-desc" data-i18n="ap.langDesc"></span></span>
             <div class="row-ctl"><div class="seg" id="language" role="radiogroup" aria-labelledby="lblLang">
               <button type="button" role="radio" data-value="system" data-i18n="lang.system"></button>
@@ -126,7 +126,7 @@
             </div></div>
           </div>
           <div class="item wrap">
-            <i class="row-ic" data-icon="sun"></i>
+            <span class="row-ic"><i data-icon="sun"></i></span>
             <span class="row-text"><span class="row-title" id="lblMode" data-i18n="ap.mode"></span><span class="row-desc" data-i18n="ap.modeDesc"></span></span>
             <div class="row-ctl"><div class="seg" id="themeMode" role="radiogroup" aria-labelledby="lblMode">
               <button type="button" role="radio" data-value="light"><i data-icon="sun"></i><span data-i18n="mode.light"></span></button>
@@ -136,13 +136,13 @@
           </div>
           <div class="item col">
             <div class="item-head">
-              <i class="row-ic" data-icon="palette"></i>
+              <span class="row-ic"><i data-icon="palette"></i></span>
               <span class="row-text"><span class="row-title" id="lblColor" data-i18n="ap.color"></span><span class="row-desc" data-i18n="ap.colorDesc"></span></span>
             </div>
             <div class="swatches" id="colorTheme" role="radiogroup" aria-labelledby="lblColor"></div>
           </div>
           <div class="item wrap">
-            <i class="row-ic" data-icon="type"></i>
+            <span class="row-ic"><i data-icon="type"></i></span>
             <span class="row-text"><span class="row-title" id="lblSize" data-i18n="ap.size"></span><span class="row-desc" data-i18n="ap.sizeDesc"></span></span>
             <div class="row-ctl"><div class="seg" id="fontSize" role="radiogroup" aria-labelledby="lblSize">
               <button type="button" role="radio" data-value="small" data-i18n="size.small"></button>
@@ -151,7 +151,7 @@
             </div></div>
           </div>
           <label class="item">
-            <i class="row-ic" data-icon="languages"></i>
+            <span class="row-ic"><i data-icon="languages"></i></span>
             <span class="row-text"><span class="row-title" data-i18n="ap.font"></span><span class="row-desc" data-i18n="ap.fontDesc"></span></span>
             <span class="switch"><input type="checkbox" id="systemFont" role="switch"><span class="sw-track"><span class="sw-handle"><i data-icon="check"></i></span></span></span>
           </label>
@@ -181,15 +181,15 @@
             <span class="badge"><span data-i18n="ab.version"></span> <b id="ver"></b></span>
           </div>
           <div class="item">
-            <i class="row-ic" data-icon="user-round"></i>
+            <span class="row-ic"><i data-icon="user-round"></i></span>
             <span class="row-text"><span class="row-desc" data-i18n="ab.author"></span><span class="row-title">minhtrong67</span></span>
           </div>
           <div class="item">
-            <i class="row-ic" data-icon="bot"></i>
+            <span class="row-ic"><i data-icon="bot"></i></span>
             <span class="row-text"><span class="row-desc" data-i18n="ab.ai"></span><span class="row-title">Claude Sonnet 5.5</span></span>
           </div>
           <div class="item">
-            <i class="row-ic" data-icon="code"></i>
+            <span class="row-ic"><i data-icon="code"></i></span>
             <span class="row-text"><span class="row-title" data-i18n="ab.license"></span><span class="row-desc" data-i18n="ab.licenseDesc"></span></span>
           </div>
         </div>
@@ -197,17 +197,17 @@
         <h2 class="group-title spaced" data-i18n="ab.data"></h2>
         <div class="list">
           <div class="item wrap">
-            <i class="row-ic" data-icon="download"></i>
+            <span class="row-ic"><i data-icon="download"></i></span>
             <span class="row-text"><span class="row-title" data-i18n="bk.export"></span><span class="row-desc" data-i18n="bk.exportDesc"></span></span>
             <div class="row-ctl"><button type="button" class="btn" id="exportBtn" data-i18n="bk.exportBtn"></button></div>
           </div>
           <div class="item wrap">
-            <i class="row-ic" data-icon="upload"></i>
+            <span class="row-ic"><i data-icon="upload"></i></span>
             <span class="row-text"><span class="row-title" data-i18n="bk.import"></span><span class="row-desc" data-i18n="bk.importDesc"></span></span>
             <div class="row-ctl"><button type="button" class="btn" id="importBtn" data-i18n="bk.importBtn"></button><input type="file" id="importFile" accept="application/json,.json" hidden></div>
           </div>
           <div class="item wrap">
-            <i class="row-ic" data-icon="rotate-ccw"></i>
+            <span class="row-ic"><i data-icon="rotate-ccw"></i></span>
             <span class="row-text"><span class="row-title" data-i18n="ab.reset"></span><span class="row-desc" data-i18n="ab.resetDesc"></span></span>
             <div class="row-ctl"><button type="button" class="btn danger" id="resetAll" data-i18n="ab.resetBtn"></button></div>
           </div>

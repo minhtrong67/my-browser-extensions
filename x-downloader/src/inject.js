@@ -4,7 +4,8 @@
   if (window.__xdHooked) return;
   window.__xdHooked = true;
 
-  const API = /\/graphql\//;
+  // GraphQL (trang chính, tìm kiếm, TweetDeck…) và REST cũ /i/api/ (vd. /i/timeline, thông báo)
+  const API = /\/(?:graphql|i\/api)\//;
   const MAX_BYTES = 6e6;
   const MAX_NODES = 300000;
   const idle = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 0));
@@ -17,6 +18,22 @@
     return v ? { type: m.type === 'animated_gif' ? 'gif' : 'video', url: v.url, thumb: m.media_url_https } : null;
   };
 
+  // Tweet dạng cũ (REST v1.1/v2: id_str, extended_entities)
+  const legacyEntry = (t, user) => {
+    const media = t.extended_entities?.media || t.entities?.media || [];
+    const quotedId = t.quoted_status_id_str || '';
+    if (!media.length && !quotedId) return null;
+    return {
+      id: t.id_str,
+      screenName: user?.screen_name || '',
+      name: user?.name || '',
+      text: t.full_text || t.text || '',
+      createdAt: t.created_at || '',
+      quotedId,
+      media: media.map(slim).filter(Boolean)
+    };
+  };
+
   const walk = (root, out) => {
     const stack = [root];
     let nodes = 0;
@@ -24,6 +41,22 @@
       const n = stack.pop();
       if (!n || typeof n !== 'object') continue;
       if (Array.isArray(n)) { for (let i = 0; i < n.length; i++) stack.push(n[i]); continue; }
+
+      // REST v2: { globalObjects: { tweets: {id: tweet}, users: {id: user} } }
+      if (n.tweets && n.users && typeof n.tweets === 'object' && !Array.isArray(n.tweets)) {
+        for (const id in n.tweets) {
+          const t = n.tweets[id];
+          const e = t && t.id_str && legacyEntry(t, n.users[t.user_id_str]);
+          if (e) out[e.id] = e;
+        }
+        continue;
+      }
+      // REST v1.1: tweet kèm user lồng bên trong
+      if (n.id_str && n.user && n.user.screen_name && (n.full_text !== undefined || n.text !== undefined)) {
+        const e = legacyEntry(n, n.user);
+        if (e) out[e.id] = e;
+      }
+
       const leg = n.legacy;
       const media = leg && (leg.extended_entities?.media || leg.entities?.media);
       const q = n.quoted_status_result?.result;
