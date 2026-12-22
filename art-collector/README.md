@@ -43,6 +43,7 @@ Designed with [Material 3 Expressive](https://m3.material.io/). No accounts. No 
 | 🏷️ **Hides logos** | Site logos, brand marks and icons are left out automatically (can be turned off in Settings). |
 | ⬇️ **Bulk save** | Save everything or just your selection, with live progress and a Cancel button. |
 | 🖼️ **Convert to JPG** | Optional per format (WebP, PNG, GIF) with adjustable quality. |
+| 📏 **Upload-ready images** | Optional switch for sites that require *at least 262,144 px, max 3:1, no AVIF*. Small images are enlarged, extreme shapes get edge-colored padding, AVIF becomes JPG — **nothing is cropped**. Off by default. |
 | 📁 **Smart saving** | Ask each time, Downloads, or a custom folder. File name patterns with a live preview. |
 | 🖱️ **Right-click save** | *Save with Art Collector* on any image. |
 | 🎨 **Make it yours** | Light / dark / system, 18 Material theme colors, a custom color, and **Auto** (Material You style). |
@@ -79,7 +80,7 @@ Designed with [Material 3 Expressive](https://m3.material.io/). No accounts. No 
 | Section | Options |
 | --- | --- |
 | **Saving** | Location, folder name, if-file-exists, file name pattern (`{original}` `{date}` `{time}` `{datetime}`), notifications |
-| **Images** | JPG conversion per format, JPG quality, hide logos, minimum size |
+| **Images** | JPG conversion per format, JPG quality, upload rules, hide logos, minimum size |
 | **Appearance** | Language, theme, theme color (presets · custom · Auto), text size, system font |
 | **About** | Version, author, AI assistant, license |
 

@@ -524,10 +524,11 @@ async function saveOne(img, btn) {
   btn.classList.add("busy");
   btn.innerHTML = icon("loader-circle", size, "spin");
   try {
-    await doSave(img.src);
+    const res = await doSave(img.src);
     btn.classList.add("done");
     btn.innerHTML = icon("check", size);
-    if (settings.saveMode !== "ask") showSnackbar(t.imageSaved, "success");
+    if (res.unfixed) showSnackbar(t.imageUnfixed, "info");
+    else if (settings.saveMode !== "ask") showSnackbar(t.imageSaved, "success");
   } catch (_) {
     btn.innerHTML = icon("download", size);
     showSnackbar(t.imageError, "error");
@@ -545,12 +546,12 @@ async function runSave(targets) {
   $("progressFill").style.width = "0%";
   updateFooter();
 
-  let done = 0, ok = 0, fail = 0;
+  let done = 0, ok = 0, fail = 0, unfixed = 0;
   for (const img of targets) {
     if (cancelRequested) break;
     $("btnSaveLabel").textContent = t.savingProgress(done + 1, targets.length);
     $("progressFill").style.width = `${(done / targets.length) * 100}%`;
-    try { await doSave(img.src); ok++; } catch (_) { fail++; }
+    try { const res = await doSave(img.src); ok++; if (res.unfixed) unfixed++; } catch (_) { fail++; }
     done++;
   }
   $("progressFill").style.width = "100%";
@@ -563,6 +564,7 @@ async function runSave(targets) {
 
   if (stopped) showSnackbar(t.stoppedAt(done, targets.length), "info");
   else if (fail > 0) showSnackbar(t.savedWithErrors(ok, fail), "error");
+  else if (unfixed > 0) showSnackbar(t.savedUnfixed(ok, unfixed), "info");
   else if (settings.saveMode !== "ask") showSnackbar(t.savedN(ok), "success");
 }
 
@@ -572,6 +574,7 @@ async function doSave(srcUrl) {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const res = await chrome.runtime.sendMessage({ type: "SAVE_IMAGE", url: srcUrl, tabId: tab && tab.id });
   if (!res || !res.ok) throw new Error((res && res.error) || "Save failed");
+  return res;
 }
 
 function getFileName(src) {

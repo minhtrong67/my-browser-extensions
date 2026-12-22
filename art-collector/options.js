@@ -142,6 +142,7 @@ function loadValues() {
   $("convertPng").checked = !!s.convertPng;
   $("convertGif").checked = !!s.convertGif;
   $("hideLogos").checked = !!s.hideLogos;
+  $("fitImageRules").checked = !!s.fitImageRules;
   setSegment("themeSegment", state.theme);
   setSegment("langSegment", state.lang);
   setSegment("conflictSegment", state.conflict);
@@ -246,6 +247,7 @@ async function saveSettings() {
     convertPng:       $("convertPng").checked,
     convertGif:       $("convertGif").checked,
     hideLogos:        $("hideLogos").checked,
+    fitImageRules:    $("fitImageRules").checked,
     minImageSize:     parseInt($("minImageSize").value, 10)
   };
 
@@ -300,7 +302,7 @@ function bindEvents() {
     }));
 
   // Switches
-  ["showNotification", "convertWebp", "convertPng", "convertGif", "hideLogos"].forEach(id =>
+  ["showNotification", "convertWebp", "convertPng", "convertGif", "hideLogos", "fitImageRules"].forEach(id =>
     $(id).addEventListener("change", scheduleSave));
 
   // Sliders

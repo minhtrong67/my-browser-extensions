@@ -44,6 +44,9 @@ const I18N = {
 
     // Images
     sectionConversion: "Convert to JPG",
+    sectionRules: "Upload rules",
+    fitImageRules: "Make images upload-ready",
+    fitImageRulesHint: "At least 262,144 px, max 3:1, no AVIF. Never crops.",
     sectionScanning: "Scanning",
     quality: "JPG quality",
     qualityHint: "Higher means larger files",
@@ -117,6 +120,8 @@ const I18N = {
     stoppedAt: (done, n) => `Stopped at ${done}/${n}`,
     imageSaved: "Saved",
     imageError: "Couldn't save",
+    imageUnfixed: "Saved, but couldn't adjust it",
+    savedUnfixed: (ok, n) => `${ok} saved, ${n} not adjusted`,
     unknown: "Unknown",
     filterAll: "All",
     logoBadge: "Logo",
@@ -162,6 +167,9 @@ const I18N = {
     notificationsHint: "Khi lưu bằng chuột phải",
 
     sectionConversion: "Chuyển sang JPG",
+    sectionRules: "Quy định ảnh",
+    fitImageRules: "Ảnh sẵn sàng tải lên",
+    fitImageRulesHint: "Tối thiểu 262.144 px, tối đa 3:1, không AVIF. Không cắt ảnh.",
     sectionScanning: "Quét ảnh",
     quality: "Chất lượng JPG",
     qualityHint: "Càng cao, tệp càng nặng",
@@ -232,6 +240,8 @@ const I18N = {
     stoppedAt: (done, n) => `Đã dừng ở ${done}/${n}`,
     imageSaved: "Đã lưu",
     imageError: "Không lưu được",
+    imageUnfixed: "Đã lưu, nhưng chưa chỉnh được ảnh",
+    savedUnfixed: (ok, n) => `Đã lưu ${ok}, ${n} ảnh chưa chỉnh được`,
     unknown: "Không rõ",
     filterAll: "Tất cả",
     logoBadge: "Logo",
@@ -266,6 +276,7 @@ const DEFAULT_SETTINGS = {
   convertGif: false,
   minImageSize: 32,
   hideLogos: true,
+  fitImageRules: false,     // make saved images meet: >= 262,144 px, ratio <= 3:1, not AVIF
   viewMode: "grid"
 };
 
@@ -337,6 +348,11 @@ function getExtFromUrl(src) {
     return "unknown";
   }
 }
+
+// Upload rules (e.g. "must have at least 262144 total pixels, be no more
+// elongated than 3:1 and not be AVIF").
+const RULE_MIN_PIXELS = 262144;
+const RULE_MAX_RATIO = 3;
 
 function shouldConvertExt(ext, settings) {
   switch (ext) {
