@@ -173,3 +173,32 @@ body,button,input{font-size:14px}h1{font-size:28px;font-weight:700}h2{font-size:
 #body .group:has(.shape){display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#body .group .shape{width:100%;height:52px}
 #body .row:has(>button:only-child){display:grid;grid-template-columns:1fr}
 dialog[open].out{animation:out .22s cubic-bezier(.4,0,1,1) forwards}@keyframes out{to{translate:60px 0;opacity:0}}dialog::backdrop{transition:opacity .22s}dialog.out::backdrop{opacity:0}
+/* 7.3 shortcuts: no hover scrollbar */
+#links,body:not(.icononly) #links{padding:12px 88px;margin:0 0 4px}#links{max-height:146px}body:not(.icononly) #links{max-height:130px}#links::-webkit-scrollbar{display:none}
+/* library grid */
+#body .lib{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#body .lib button{flex-direction:column;justify-content:center;gap:6px;height:88px;padding:6px;font-size:13px;line-height:1.2;border-radius:20px}#body .lib button.on{border-radius:28px}
+/* slim scrollbars */
+.pop::-webkit-scrollbar,#body::-webkit-scrollbar{width:4px}.pop::-webkit-scrollbar-thumb,#body::-webkit-scrollbar-thumb{border:0;background:var(--sc)}.pop::-webkit-scrollbar-track{margin:20px 0}
+/* editable menus */
+.tile{position:relative;display:grid;cursor:grab}.tile .x{position:absolute;top:2px;right:2px;width:24px;min-height:24px;padding:0;opacity:0}.tile:hover .x,.tile .x:focus-visible{opacity:1}
+.apps .add{display:grid;justify-items:center;align-content:center;gap:8px;padding:14px 4px;border-radius:20px;background:transparent;border:1px dashed color-mix(in srgb,var(--on) 30%,transparent);color:var(--on)}.apps.still a{animation:none}
+.addf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.addf input{grid-column:1/-1;margin:0}
+.about2 .logo{background:var(--hi)}
+/* skeleton */
+#skel{display:none}body.booting>:not(#skel){visibility:hidden}body.booting #skel{display:grid;position:fixed;inset:0;grid-template-columns:320px minmax(0,600px);gap:72px;justify-content:center;align-content:center;padding:24px}
+#skel div{display:grid;gap:18px;align-content:start}#skel div:first-child{justify-items:center}#skel i{border-radius:28px}
+#skel i,#temp:empty,#city:empty,#feels:empty{background:linear-gradient(90deg,var(--sf) 30%,var(--hi) 50%,var(--sf) 70%) 0 0/300% 100%;animation:shim 1.2s linear infinite}@keyframes shim{to{background-position:-300% 0}}
+#temp:empty{width:80px;height:52px;border-radius:14px}#city:empty,#feels:empty{height:40px}
+body:not(.booting) :is(main,#links,#tools,.corner,#btn-bm){animation:appear .35s}@keyframes appear{from{opacity:0}}
+@media(max-width:1040px){body.booting #skel{grid-template-columns:minmax(0,600px)}}
+/* 7.4 drag slot */
+.ghost{outline:2px dashed var(--p);outline-offset:-2px;border-radius:20px;background:color-mix(in srgb,var(--p) 14%,transparent)}.ghost>*{opacity:0!important}.link.ghost{border-radius:99px}.link.ghost a{visibility:hidden}
+/* bigger library logos, clean About */
+#body .lib button{height:108px}#body .lib .ai{width:48px;height:48px}#body .lib img{width:44px;height:44px}
+.about2 .logo{background:none;height:150px}
+#hum{min-width:max-content}
+/* flowing glow + spotlight */
+@property --ga{syntax:'<percentage>';inherits:false;initial-value:0%}
+#glow{left:-300px;top:-300px;width:600px;height:600px;transition:opacity .5s;background:radial-gradient(closest-side,color-mix(in srgb,var(--p) 20%,transparent),color-mix(in srgb,var(--t) 16%,transparent) 40%,color-mix(in srgb,var(--p) 4%,transparent) 72%,transparent)}
+.card,#search,#blob,.link a{background-image:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--p) var(--ga),transparent),transparent 72%);transition:--ga .45s,border-radius .35s var(--spring),scale .35s var(--spring),background-color .2s}
+body:has(#glow:not([hidden])) :is(.card,#search,#blob,.link a):hover{--ga:18%}

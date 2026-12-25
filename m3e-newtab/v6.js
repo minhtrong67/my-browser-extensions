@@ -25,7 +25,7 @@ const apply_=apply;apply=()=>{apply_();const c=$('clock'),dig=S.clock=='digital'
  $('wx').hidden=!S.weatherOn||!S.city;document.querySelector('[data-open=lib]').hidden=!S.libBtn;document.body.classList.toggle('icononly',S.iconOnly);tick()};
 const sheet_=sheet;sheet=m=>{sheet_(m);for(const b of $('body').querySelectorAll('button'))if(b.textContent.startsWith(T('Đặt lại')))b.classList.add('danger')};
 about=()=>{const a=(t,href,ic)=>el('a',{href,target:'_blank'},el('span',{className:'ms',textContent:ic}),t);
- return el('div',{className:'about2'},el('div',{className:'logo'},el('img',{src:'icons/logo.svg',alt:'Logo'})),el('h2',{textContent:'M3E New Tab'}),el('span',{className:'ver',textContent:'v7.2.0 · MIT'}),el('p',{textContent:T('Trang tab mới theo phong cách Material 3 Expressive.')}),
+ return el('div',{className:'about2'},el('div',{className:'logo'},el('img',{src:'icons/logo.svg',alt:'Logo'})),el('h2',{textContent:'M3E New Tab'}),el('span',{className:'ver',textContent:'v7.4.0 · MIT'}),el('p',{textContent:T('Trang tab mới theo phong cách Material 3 Expressive.')}),
   el('div',{className:'who'},el('div',{},el('span',{className:'ms',textContent:'person'}),el('b',{textContent:'minhtrong67'})),el('div',{},el('span',{className:'ms',textContent:'auto_awesome'}),el('b',{textContent:'Claude Sonnet 5.6'}))),
   el('div',{className:'go'},a(T('Mã nguồn'),REPO,'code'),a('GitHub','https://github.com/minhtrong67','open_in_new')))};
 mq.onchange=apply;apply();links();

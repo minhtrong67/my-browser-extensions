@@ -6,7 +6,7 @@
 
 **An expressive, personal new tab page for Chromium browsers**
 
-![Version](https://img.shields.io/badge/version-7.2.0-6750a4?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-7.4.0-6750a4?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-MIT-2e7d32?style=for-the-badge)
 ![Open Source](https://img.shields.io/badge/open_source-100%25-7d5260?style=for-the-badge)
 ![PRs](https://img.shields.io/badge/PRs-welcome-006874?style=for-the-badge)
@@ -43,7 +43,7 @@ Analog or digital, 10 morphing shapes, adjustable size.
 <td width="33%" valign="top">
 
 ### 📌 Shortcuts
-Curated library, drag to reorder, adaptive icons.
+Curated library, sortable and editable menus, adaptive icons.
 
 </td>
 </tr>
@@ -129,16 +129,17 @@ m3e-newtab/
 ├── app.js            # Core: settings, clock, search, shortcuts, weather
 ├── extra.js          # Popups, bookmarks, daily background
 ├── fx.js             # Palettes, glass, waves, resets
-├── v6.js … v8.js     # Layout, icons, settings UI
+├── v6.js … v10.js     # Layout, icons, settings UI
 ├── colors.js         # Bundled Material color library
 ├── icons.js          # Brand glyphs
+├── boot.js           # Cached theme and fonts before first paint
 ├── bg.js             # Toolbar button
 └── icons/            # Logo and extension icons
 ```
 
 ```mermaid
 flowchart LR
-  A[colors.js + icons.js] --> B[app.js] --> C[extra.js] --> D[fx.js] --> E[v6 to v8] --> F((New tab))
+  A[colors.js + icons.js] --> B[app.js] --> C[extra.js] --> D[fx.js] --> E[v6 to v10] --> F((New tab))
 ```
 
 ## 🤝 Contributing

@@ -64,7 +64,7 @@ function engines(){const ic=k=>icon('https://'+ENG[k].split('/')[0],22);
  $('eng').replaceChildren(ic(S.engine));$('engines').replaceChildren(...Object.keys(ENG).map(k=>el('button',{type:'button',className:k==S.engine?'on':'',onclick:()=>{S.engine=k;save();$('engines').hidden=true;engines()}},ic(k),k)))}
 let icon=(u,z=32)=>el('img',{src:`https://www.google.com/s2/favicons?domain=${new URL(u).hostname}&sz=64`,width:z,height:z,alt:''});
 let drag;
-function links(){$('links').replaceChildren(...S.links.map((l,i)=>el('div',{className:'link',draggable:true,ondragstart:()=>drag=i,ondragover:e=>e.preventDefault(),ondrop:e=>{e.preventDefault();if(drag==null)return;S.links.splice(i,0,...S.links.splice(drag,1));drag=null;save();links()}},
+function links(){$('links').replaceChildren(...S.links.map((l,i)=>el('div',{className:'link',draggable:true,_:0},
  el('a',{href:l.u,title:l.u},el('b',{},icon(l.u,22)),el('span',{textContent:l.n})),el('button',{textContent:'×',title:T('Bỏ ghim')+' '+l.n,onclick:()=>{S.links.splice(i,1);save();links()}}))),
  el('div',{className:'link'},el('a',{href:'#',onclick:e=>{e.preventDefault();sheet('lib')}},el('span',{className:'ms',textContent:'add'}),el('span',{textContent:T('Thêm')}))))}
 function todos(){$('tl').replaceChildren(...S.todos.map((t,i)=>el('li',{},el('input',{type:'checkbox',checked:t.d,onchange:e=>{t.d=e.target.checked;save();if(t.d){const r=e.target.getBoundingClientRect();burst(r.x,r.y,18)}}}),el('span',{textContent:t.t}),el('button',{textContent:'×',onclick:()=>{S.todos.splice(i,1);save();todos()}}))))}
@@ -93,10 +93,11 @@ function sheet(mode){
 }
 let req=0,W;
 function showW(){if(!W)return;$('city').textContent=W.name;$('temp').textContent=Math.round(W.temperature_2m)+'°';$('feels').textContent=T('Cảm giác')+' '+Math.round(W.apparent_temperature)+'°';
- $('hum').textContent=T('Độ ẩm')+' '+W.relative_humidity_2m+'%';$('hum').style.width=Math.max(45,W.relative_humidity_2m)+'%';const c=W.weather_code;$('wico').textContent=c<2?'sunny':c<4?'cloud':c<50?'foggy':c<70||c>=80&&c<95?'rainy':c<80?'weather_snowy':'thunderstorm'}
-async function weather(){const id=++req,get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};$('wx').hidden=!S.city;if(!S.city)return;
- try{const g=(await get('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(S.city))).results[0];const c=(await get(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code&temperature_unit=${S.unit}`)).current;
-  if(id==req){W={...c,name:g.name};showW()}}catch{if(id==req)$('city').textContent=T('Lỗi thời tiết')}}
+ $('hum').textContent=T('Độ ẩm')+' '+W.relative_humidity_2m+'%';$('hum').style.width=W.relative_humidity_2m+'%';const c=W.weather_code,d=W.is_day!=0;$('wico').textContent=c==0?(d?'sunny':'clear_night'):c<3?(d?'partly_cloudy_day':'partly_cloudy_night'):c==3?'cloud':c<50?'foggy':c<70?'rainy':c<80?'weather_snowy':c<85?'rainy':c<87?'weather_snowy':'thunderstorm'}
+async function weather(){const id=++req,k=S.city+'|'+S.unit,get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};$('wx').hidden=!S.city||S.weatherOn===false;if(!S.city)return;let msg='Lỗi thời tiết';
+ try{const g=(await get('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(S.city))).results?.[0];if(!g){msg='Không tìm thấy thành phố';throw 0}
+  const c=(await get(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day&temperature_unit=${S.unit}`)).current;
+  if(id==req){W={...c,name:g.name,k,at:Date.now()};showW()}}catch{if(id!=req||W&&W.k==k)return;W=null;for(const i of['temp','feels'])$(i).textContent='–';$('hum').textContent='';$('hum').style.width='';$('wico').textContent='cloud_off';if($('cond'))$('cond').textContent='';$('city').textContent=T(msg)}}
 for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>sheet(b.dataset.open);
 $('eng').onclick=()=>$('engines').hidden=!$('engines').hidden;
 addEventListener('click',e=>{if(!e.target.closest('#eng,#engines'))$('engines').hidden=true});

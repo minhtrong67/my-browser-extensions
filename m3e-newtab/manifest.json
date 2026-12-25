@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "M3E New Tab",
-  "version": "7.2.0",
+  "version": "7.4.0",
   "description": "Open-source Material 3 Expressive new tab with Material You colors, shortcuts, weather, tasks and focus timer.",
   "chrome_url_overrides": {
     "newtab": "index.html"

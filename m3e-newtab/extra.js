@@ -16,7 +16,7 @@ popup('bm','Dấu trang','bookmarks',p=>{const q=el('input',{placeholder:T('Tìm
 const sw=el('button',{id:'swap',className:'ms',textContent:'swap_horiz',onclick:()=>{S.clock=S.clock=='analog'?'digital':'analog';save();apply()}});$('hero').append(sw);
 // weather condition
 $('wx').querySelector('.card').prepend(el('div',{id:'cond'}));
-const baseShow=showW;showW=()=>{baseShow();if(!W)return;const c=W.weather_code;$('cond').textContent=T(c<2?'Trời quang':c<4?'Nhiều mây':c<50?'Sương mù':c<70||c>=80&&c<95?'Mưa':c<80?'Tuyết':'Dông')};
+const baseShow=showW;showW=()=>{baseShow();if(!W)return;const c=W.weather_code;$('cond').textContent=T(c<2?'Trời quang':c<4?'Nhiều mây':c<50?'Sương mù':c<70||c>=80&&c<85?'Mưa':c<87?'Tuyết':'Dông')};
 // daily wallpaper
 const baseBg=background;background=()=>{baseBg();const daily=S.bg=='daily';document.body.classList.toggle('photo',daily||S.bg=='image');if(!daily)return;
  const url=`https://picsum.photos/seed/m3e-${new Date().toLocaleDateString('en-CA')}-${S.seed||0}/1920/1080`;$('bg').style.backgroundImage=`url(${url})`;

@@ -20,7 +20,7 @@ const oldSheet=sheet;sheet=mode=>{const top=$('body').scrollTop;oldSheet(mode);i
 const oldBg=background;background=()=>{oldBg();if(S.bg!='wave')return;const d='M0 0H2880V190C2640 280 2400 280 2160 190S1680 100 1440 190S960 280 720 190S240 100 0 190Z';
  $('bg').innerHTML=[1,2].map(i=>`<svg class="w${i}" viewBox="0 0 2880 320" preserveAspectRatio="none"><path d="${d}"/></svg>`).join('')};
 const glow=el('div',{id:'glow'});document.body.append(glow);let raf;
-addEventListener('pointermove',e=>{if(!S.glow)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>glow.style.translate=`${e.clientX}px ${e.clientY}px`)});
+
 const oldApply=apply;apply=()=>{oldApply();const R=document.documentElement;R.dataset.motion=S.motion;R.classList.toggle('glass',S.glass);R.style.setProperty('--blur',S.blur+'px');R.style.setProperty('--alpha',S.alpha+'%');document.querySelector('main').style.zoom=S.size;glow.hidden=!S.glow||S.motion=='off'};
 const oldBurst=burst;burst=(...a)=>{if(S.motion=='full')oldBurst(...a)};
 mq.onchange=apply;apply();background();
