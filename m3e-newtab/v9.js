@@ -10,7 +10,7 @@ function draw(k,p,still,adding){
  if(!adding)return;const n=el('input',{placeholder:T('Tên')}),u=el('input',{placeholder:T('Địa chỉ trang web')});
  p.append(el('form',{className:'addf',onsubmit:e=>{e.preventDefault();let v=u.value.trim();if(!v)return;if(!ok(v))v='https://'+v;try{const h=new URL(v).hostname;a.push({n:n.value.trim()||h,u:v});put()}catch{alert(T('Địa chỉ không hợp lệ.'))}}},n,u,
   el('button',{className:'primary',textContent:T('Lưu')}),el('button',{type:'button',textContent:T('Huỷ'),onclick:()=>draw(k,p,true)})));u.focus()}
-for(const k in GROUPS)$('pop-'+k).addEventListener('toggle',e=>{if(e.newState=='open')draw(k,$('pop-'+k))});
+for(const k in GROUPS)$('pop-'+k).addEventListener('beforetoggle',e=>{if(e.newState=='open')draw(k,$('pop-'+k))});
 // cache colours and weather so the next tab paints at once
 const a9=apply;apply=()=>{a9();try{const r=document.documentElement;localStorage.m3eBoot=JSON.stringify({c:r.className,s:r.getAttribute('style')||''})}catch{}};
 const key=()=>S.city+'|'+S.unit,w9=showW;showW=()=>{w9();if(W)try{localStorage.m3eW=JSON.stringify({k:W.k,w:W})}catch{}};
@@ -18,4 +18,4 @@ try{const c=JSON.parse(localStorage.m3eW);if(!W&&c.k==key()){W=c.w;showW()}}catc
 mq.onchange=apply;apply();
 // reveal once icon font is ready
 const reveal=()=>setTimeout(()=>document.body.classList.remove('booting'));
-Promise.race([Promise.resolve(window.iconCss).then(()=>document.fonts?.load('24px "Material Symbols Rounded"')),new Promise(r=>setTimeout(r,900))]).then(reveal,reveal);
+Promise.race([document.fonts?.load('24px "Material Symbols Rounded"'),new Promise(r=>setTimeout(r,200))]).then(reveal,reveal);

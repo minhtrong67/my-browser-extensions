@@ -5,7 +5,7 @@ TABS['Nền & hiệu ứng'][0][2].daily='Mỗi ngày';
 // toolbar + popovers
 const bar=el('div',{id:'tools'});document.body.append(bar);
 function popup(key,label,ic,fill){const p=el('div',{id:'pop-'+key,className:'pop',popover:'auto'}),b=el('button',{id:'btn-'+key},el('span',{className:'ms',textContent:ic}),el('span',{}));
- b.dataset.label=label;b.setAttribute('popovertarget',p.id);p.addEventListener('toggle',e=>{if(e.newState=='open')fill(p)});bar.append(b);document.body.append(p)}
+ b.dataset.label=label;b.setAttribute('popovertarget',p.id);p.addEventListener('beforetoggle',e=>{if(e.newState=='open')fill(p)});bar.append(b);document.body.append(p)}
 const grid=name=>p=>p.replaceChildren(el('div',{className:'apps'},...LIB.find(g=>g[0]==name)[1].map(x=>el('a',{href:x.u},icon(x.u,32),el('span',{textContent:x.n})))));
 popup('gapps','Google Apps','apps',grid('Google'));
 popup('aitools','Công cụ AI','auto_awesome',grid('AI'));

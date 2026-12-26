@@ -7,7 +7,7 @@ TABS['Màu & chữ'].push(['sysFont','Dùng phông hệ thống','check']);
 const img_=icon;icon=(u,z=32)=>{const h=new URL(u).hostname.replace(/^www\./,'');
  if(!S.mono){const i=img_(u,z);i.classList.add('raw');return i}
  const p=GLYPH[h],s=el('span',{className:'ai'});s.style.setProperty('--z',z+'px');
- if(p){const g=el('i');g.style.setProperty('--g',`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${p}"/></svg>`)}")`);s.append(g)}else s.textContent=h[0].toUpperCase();return s};
+ if(p){const g=el('i');g.style.setProperty('--g',`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${p}"/></svg>`)}")`);s.append(g)}else s.textContent=h.replace(/^(chat|web|app)\./,'')[0].toUpperCase();return s};
 font=()=>{if(!FONTS.includes(S.font))S.font=FONTS[0];document.body.style.fontFamily=S.sysFont?'system-ui,sans-serif':`"${S.font}",sans-serif`};
 // popups follow their button
 document.body.append($('btn-bm'));$('btn-bm').dataset.tip='Bookmarks';

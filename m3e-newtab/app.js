@@ -93,7 +93,7 @@ function sheet(mode){
 }
 let req=0,W;
 function showW(){if(!W)return;$('city').textContent=W.name;$('temp').textContent=Math.round(W.temperature_2m)+'°';$('feels').textContent=T('Cảm giác')+' '+Math.round(W.apparent_temperature)+'°';
- $('hum').textContent=T('Độ ẩm')+' '+W.relative_humidity_2m+'%';$('hum').style.width=W.relative_humidity_2m+'%';const c=W.weather_code,d=W.is_day!=0;$('wico').textContent=c==0?(d?'sunny':'clear_night'):c<3?(d?'partly_cloudy_day':'partly_cloudy_night'):c==3?'cloud':c<50?'foggy':c<70?'rainy':c<80?'weather_snowy':c<85?'rainy':c<87?'weather_snowy':'thunderstorm'}
+ $('hum').textContent=T('Độ ẩm')+' '+W.relative_humidity_2m+'%';$('hum').style.width=W.relative_humidity_2m+'%';const c=W.weather_code,d=W.is_day!=0;$('wico').textContent=c==0?(d?'sunny':'bedtime'):c<3?(d?'partly_cloudy_day':'partly_cloudy_night'):c==3?'cloud':c<50?'foggy':c<70?'rainy':c<80?'weather_snowy':c<85?'rainy':c<87?'weather_snowy':'thunderstorm'}
 async function weather(){const id=++req,k=S.city+'|'+S.unit,get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};$('wx').hidden=!S.city||S.weatherOn===false;if(!S.city)return;let msg='Lỗi thời tiết';
  try{const g=(await get('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(S.city))).results?.[0];if(!g){msg='Không tìm thấy thành phố';throw 0}
   const c=(await get(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day&temperature_unit=${S.unit}`)).current;

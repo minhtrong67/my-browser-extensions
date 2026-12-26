@@ -202,3 +202,37 @@ body:not(.booting) :is(main,#links,#tools,.corner,#btn-bm){animation:appear .35s
 #glow{left:-300px;top:-300px;width:600px;height:600px;transition:opacity .5s;background:radial-gradient(closest-side,color-mix(in srgb,var(--p) 20%,transparent),color-mix(in srgb,var(--t) 16%,transparent) 40%,color-mix(in srgb,var(--p) 4%,transparent) 72%,transparent)}
 .card,#search,#blob,.link a{background-image:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--p) var(--ga),transparent),transparent 72%);transition:--ga .45s,border-radius .35s var(--spring),scale .35s var(--spring),background-color .2s}
 body:has(#glow:not([hidden])) :is(.card,#search,#blob,.link a):hover{--ga:18%}
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  src: url(fonts/google-sans-flex-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+D, U+20, U+A0, U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-12B, U+12E-130, U+132-133, U+136-137, U+139-148, U+14C-14D, U+150-151, U+154-15B, U+15E-165, U+168-17E, U+181, U+18A, U+18F, U+198-199, U+1A0-1A1, U+1AF-1B0, U+1B3-1B4, U+1CD-1CE, U+218-21B, U+237, U+253, U+257, U+259, U+2BC, U+2C7, U+2DD, U+2E3, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1E44-1E45, U+1E62-1E63, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+20A9, U+20B9, U+20C1;
+}
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  src: url(fonts/google-sans-flex-vietnamese-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+D, U+20, U+A0, U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9;
+}
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  src: url(fonts/google-sans-flex-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+@font-face{font-family:"Material Symbols Rounded";src:url(fonts/icons.woff2);font-display:block}
+/* 7.5 no flash */
+html{background:var(--bg)}body:not(.booting) :is(main,#links,#tools,.corner,#btn-bm){animation:none}
+/* light popups */
+.pop{opacity:0;translate:0 -8px;transition:opacity .16s ease-out,translate .22s var(--glide),overlay .16s allow-discrete,display .16s allow-discrete}.pop:popover-open{opacity:1;translate:0;animation:none}@starting-style{.pop:popover-open{opacity:0;translate:0 -8px}}
+.glass .pop{backdrop-filter:blur(14px)}.apps a{animation:none}body:has(.pop:popover-open) #glow{opacity:0!important}body:has(.pop:popover-open) #bg *{animation-play-state:paused}
+.pop a{transition:background-color .2s,translate .25s var(--glide)}.pop a:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}
+.apps a :is(.ai,img),.marks a .ai{transition:scale .3s var(--spring),box-shadow .2s}.apps a:hover :is(.ai,img){scale:1.12;box-shadow:0 6px 16px #0004}.marks a:hover{translate:4px 0}
+/* 7.5.1: a body background would paint over #bg and #glow (z-index:-1) */
+body{background:transparent}

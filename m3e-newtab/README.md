@@ -6,7 +6,7 @@
 
 **An expressive, personal new tab page for Chromium browsers**
 
-![Version](https://img.shields.io/badge/version-7.4.0-6750a4?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-7.5.1-6750a4?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-MIT-2e7d32?style=for-the-badge)
 ![Open Source](https://img.shields.io/badge/open_source-100%25-7d5260?style=for-the-badge)
 ![PRs](https://img.shields.io/badge/PRs-welcome-006874?style=for-the-badge)
@@ -111,11 +111,12 @@ Settings stay in your browser. No analytics, no account.
 | Permission | Used for |
 |---|---|
 | `bookmarks` | Listing your bookmarks on the new tab |
+| `identity`, `identity.email` | Suggesting your name from the signed-in profile (stays on device) |
 
 | Service | Data sent | When |
 |---|---|---|
 | [Open-Meteo](https://open-meteo.com) | City name, coordinates | Weather is on |
-| Google Fonts | Standard web request | Page load |
+| Google Fonts | Standard web request | Optional fonts only (default fonts are bundled) |
 | Google favicon service, gstatic | Site domains | Material You icons are off |
 | [Lorem Picsum](https://picsum.photos) | Image request | Daily background |
 
@@ -129,7 +130,7 @@ m3e-newtab/
 ├── app.js            # Core: settings, clock, search, shortcuts, weather
 ├── extra.js          # Popups, bookmarks, daily background
 ├── fx.js             # Palettes, glass, waves, resets
-├── v6.js … v10.js     # Layout, icons, settings UI
+├── v6.js … v11.js     # Layout, icons, settings UI
 ├── colors.js         # Bundled Material color library
 ├── icons.js          # Brand glyphs
 ├── boot.js           # Cached theme and fonts before first paint
@@ -139,7 +140,7 @@ m3e-newtab/
 
 ```mermaid
 flowchart LR
-  A[colors.js + icons.js] --> B[app.js] --> C[extra.js] --> D[fx.js] --> E[v6 to v10] --> F((New tab))
+  A[colors.js + icons.js] --> B[app.js] --> C[extra.js] --> D[fx.js] --> E[v6 to v11] --> F((New tab))
 ```
 
 ## 🤝 Contributing
